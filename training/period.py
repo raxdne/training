@@ -235,7 +235,7 @@ class Period(TContainer):
         return self
 
 
-    def ins(self,o,**kwargs):
+    def insert(self,o,**kwargs):
         
         """ 
         
@@ -258,23 +258,23 @@ class Period(TContainer):
         if type(o) is list:
             if 'date' in kwargs:
                 for a in o:
-                    objResult = self.ins(a,**kwargs)
+                    objResult = self.insert(a,**kwargs)
                     kwargs['date'] += timedelta(days=a.periodInt)
                 self.dateEnd = kwargs['date']
             else:
                 for a in o:
-                    objResult = self.ins(a,**kwargs)
+                    objResult = self.insert(a,**kwargs)
                 
         elif isinstance(o,TItem):
-            l = list(self.qy(date=o.dt))
+            l = self.query(date=o.dt)
             if l is None or len(l) < 1:
                 print('error: no according Container found' + str(o), file=sys.stderr)
             else:
                 c = l[-1]
                 c.insert((o.dt.date() - c.dateBegin).days, o)
 
-        elif isinstance(o,TContainer):            
-            l = list(self.qy(date=o.dateBegin,type=Period,**kwargs))
+        elif isinstance(o,TContainer):
+            l = self.query(date=o.dateBegin,type=Period)
             if l is None or len(l) < 1:
                 #print('error: no according Container found' + str(o), file=sys.stderr)
                 self.child.append(o.dup())
@@ -308,7 +308,7 @@ class Period(TContainer):
         
             if 'path' in kwargs:
                 # insert via path
-                objResult = self.ins(o,path=kwargs['path'][1:-1])
+                objResult = self.insert(o,path=kwargs['path'][1:-1])
                 
             elif self.dateBegin is None:
                 print('error: date begin', file=sys.stderr)
@@ -317,11 +317,11 @@ class Period(TContainer):
                 if o.dateBegin is None:
                     print('error: date begin', file=sys.stderr)
                 else:
-                    objResult = self.ins(o,date=o.dateBegin)
+                    objResult = self.insert(o,date=o.dateBegin)
                                     
             elif 'level' not in kwargs or kwargs['level'] < 1:
                 # insert via date and default level
-                objResult = self.ins(o,date=kwargs['date'],level=1)
+                objResult = self.insert(o,date=kwargs['date'],level=1)
             
             else:
                 # insert via date and level
@@ -357,71 +357,28 @@ class Period(TContainer):
         return objResult
 
 
-    def insert(self,o,intLevel=-1):
-
-        """  """
-
-        objResult = self
-
-        if o is None:
-            print('error: object', file=sys.stderr)
-        elif self.dateBegin is None:
-            print('error: date begin', file=sys.stderr)
-        elif isinstance(o,TContainer):
-            if o.dateBegin is None:
-                print('error: date begin', file=sys.stderr)
-            else:
-                p = self.getPeriodByDate(o.dateBegin,intLevel)
-                if p is None:
-                    print('error: no according period found' + str(o), file=sys.stderr)
-                elif not p.child:
-                    p.child.append(o.dup())
-                else:
-                    for i in range(len(p.child)):
-                        if isinstance(p.child[i],TContainer):
-                            if p.child[i].dateBegin == o.dateBegin:
-                                # begin is equal
-                                p.child.insert(i,o.dup())
-                                break
-                            elif p.child[i].dateEnd >= o.dateBegin:
-                                # o begins in p.child[i]
-                                p.child[i].cutAfter(o.dateBegin - timedelta(days=1))
-                                p.child.insert(i+1,o.dup())
-                                break
-                            elif p.child[i] == p.child[-1]:
-                                print('error: no cycle found', file=sys.stderr)
-                                p.child.append(o.dup())
-                self.schedule()
-        elif isinstance(o,TItem):
-            if o.dt is None:
-                print('error: date', file=sys.stderr)
-            else:
-                c = self.getContainerByDate(o.dt)
-                if c is None or not c.child:
-                    print('error: no cycle found', file=sys.stderr)
-                else:
-                    # is inside this Cycle
-                    j = round((o.dt.date() - c.dateBegin).total_seconds() / (24 * 60 * 60))
-                    c.insert(j,o.dup())
-                self.schedule()
-
-        return objResult
-
-
     def insertByDate(self,o,f=False,intLevel=10):
 
         """ returns a reference to an object which was inserted according its date(s) """
 
         objResult = None
 
+        d = None
         if isinstance(o,TContainer):
-            for c in self.qy(date=o.dateBegin,level=intLevel,type=Period):
-                c.insert(o)
-                break
+            d = o.dateBegin
+        elif isinstance(o,TItem):
+            d = o.dt
         else:
-            for c in self.qy(date=o.dt,type=Cycle):
-                c.insert((o.dt.date() - c.dateBegin).days, o)
-                break
+            print(f'error: no Container found for {o}', file=sys.stderr)
+
+        if d is None:
+            print('error: no dt', file=sys.stderr)
+        else:
+            l = self.query(date=d,type=TContainer)
+            if len(l) > 0:
+                l[0].insertByDate(o,f)
+            else:
+                print(f'error: no Container found for {o.dt}', file=sys.stderr)
 
         return objResult
 
@@ -445,15 +402,26 @@ class Period(TContainer):
 
         """ overwrite the descendant cycle sequence by c """
 
-        if isinstance(c,Cycle):
-            if d:
-                c = self.getContainerByDate(d)
-                if isinstance(c,Cycle):
-                    c.insert((d - c.dateBegin).days,c,True)
-            elif c.dateBegin:
-                self.overwrite(c,c.dateBegin)
+        if d is not None:
+            # date 'd' defines the place
+            l = self.query(type=TContainer, date=d)
+            if len(l) > 0:
+                c.set(dateBegin=d)
+                l[-1].overwrite(c)
             else:
-                self.overwrite(c, self.dateBegin)
+                print(f'error: inserting {type(c)} at date {d}', file=sys.stderr)
+        elif isinstance(c,Cycle):
+            if c.dateBegin is None:
+                print(f'error: inserting {type(c)} at date {d}', file=sys.stderr)
+            else:
+                # date 'c.dateBegin' defines the place
+                self.overwrite(c,c.dateBegin)
+        elif isinstance(c,TItem):
+            if c.dt is None:
+                print(f'error: inserting {type(c)} at date {d}', file=sys.stderr)
+            else:
+                # date 'c.dt' defines the place
+                self.overwrite(c,c.dt)
         else:
             print(f'error: inserting {type(c)} at date {d}', file=sys.stderr)
 

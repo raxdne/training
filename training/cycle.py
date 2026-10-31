@@ -83,7 +83,7 @@ class Cycle(TContainer):
         """ generic setter """
         
         for key, value in kwargs.items():
-            if key in ['color','description','title']:
+            if key in ['dateBegin','dateEnd','dateFixed','color','description','title']:
                 setattr(self, key, value)
 
         return self
@@ -346,10 +346,16 @@ class Cycle(TContainer):
 
         """ overwrite the descendant cycle sequence by c """
 
-        if isinstance(c,Cycle) and d is not None and isinstance(d,date):
-            self.insert((d - self.dateBegin).days,c,True)
-        elif isinstance(c,Cycle) and c.dateBegin:
-            self.overwrite(c,c.dateBegin)
+        if isinstance(c,Cycle):
+            if isinstance(d,date):
+                self.insert((d - self.dateBegin).days,c,True)
+            elif isinstance(c.dateBegin,date):
+                self.overwrite(c,c.dateBegin)
+        elif isinstance(c,TItem):
+            if isinstance(d,date):
+                self.insert((d - self.dateBegin).days,c,True)
+            elif isinstance(c.dt,datetime):
+                self.insert((c.dt.date() - self.dateBegin).days,c,True)
         else:
             print(f'error: inserting {type(c)} at date {d}', file=sys.stderr)
 

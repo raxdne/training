@@ -511,63 +511,51 @@ class TContainer(TCore):
     @final
     def query(self,**kwargs):
         
-        """ """
-        
-        if 'level' not in kwargs:
-            kwargs['level'] = 1
-            return self.query(**kwargs)
+        """ flexible query method (path | index | date, type, level), returns a list of TContainer references """
 
-        if kwargs['level'] < 1:
-            return []
-        
-        kwargs['level'] -= 1
-        
         r = []
-        for i in range(len(self.child)):
-            if ('date' not in kwargs or self.child[i].isDateInContainer(kwargs['date'])) and ('index' not in kwargs or (isinstance(kwargs['index'],int) and i == kwargs['index']) or (isinstance(kwargs['index'],list) and (i in kwargs['index']))):
-                if ('type' not in kwargs or isinstance(self.child[i],kwargs['type'])):
-                    r.append(self.child[i])
-                if isinstance(self.child[i],TContainer):
-                    l = self.child[i].query(**kwargs)
-                    if len(l) > 0:
-                        r.extend(l)
-        return r                    
 
+        if 'path' in kwargs:
+            # search using path
+            if isinstance(kwargs['path'],list):
+                if len(kwargs['path']) > 0:
+                    i = kwargs['path'].pop(0)
 
-    @final
-    def qy(self,**kwargs):
-        
-        """ flexible query method (index | date, type, level) """
+                    if len(kwargs['path']) > 0:
+                        r = self.child[i].query(**kwargs)
+                    else:
+                        r.append(self.child[i])
 
-        if 'index' in kwargs:
+            elif isinstance(kwargs['path'],int):
+                r.append(self.child[kwargs['path']])
+
+        elif 'index' in kwargs:
             # search using index
             if isinstance(kwargs['index'],list):
-                if len(kwargs['index']) > 0:
-                    i = kwargs['index'].pop(0)
-
-                if len(kwargs['index']) > 0:
-                    yield from self.child[i].qy(**kwargs)
-                else:
-                    yield self.child[i]
+                for i in kwargs['index']:
+                    r.append(self.child[i])
 
             elif isinstance(kwargs['index'],int):
-                yield self.child[kwargs['index']]
+                r.append(self.child[kwargs['index']])
 
+        elif 'level' in kwargs and kwargs['level'] < 0:
+            pass
         else:
             # search using date, level and type
             if 'level' in kwargs:
-                if kwargs['level'] < 0:
-                    return
-                else:
-                    kwargs['level'] -= 1
+                kwargs['level'] -= 1
 
             for i in range(len(self.child)):
                 if isinstance(self.child[i],TContainer):
                     if 'date' not in kwargs or kwargs['date'] is None or self.child[i].isDateInContainer(kwargs['date']):
                         if 'type' not in kwargs or isinstance(self.child[i],kwargs['type']):
-                            yield self.child[i]
+                            r.append(self.child[i])
 
-                    yield from self.child[i].qy(**kwargs)
+                    rr = self.child[i].query(**kwargs)
+                    if rr is not None and len(rr) > 0:
+                        r.extend(rr)
+
+        return r
 
 
     @final
@@ -575,26 +563,10 @@ class TContainer(TCore):
 
         """ returns the TContainer where the objDate is in and intLevel """
 
-        if objDate is None:
-            return self.getContainerByDate(datetime.now(),intLevel)
-        elif type(objDate) is str:
-            return self.getContainerByDate(datetime.fromisoformat(objDate),intLevel)
-        elif type(objDate) is date:
-            return self.getContainerByDate(datetime.combine(objDate,time(0)),intLevel)
-        elif type(objDate) is datetime:
-            if self.isDateInContainer(objDate):
-                if intLevel < 1:
-                    pass
-                else:
-                    for c in self.child:
-                        if isinstance(c,TContainer):
-                            r = c.getContainerByDate(objDate,intLevel-1)
-                            if r is not None:
-                                return r
-                return self
-        else:
-            print('error: no according TContainer found' + str(objDate), file=sys.stderr)
-
+        r = self.query(type=TContainer, date=objDate, level=intLevel)
+        if r is not None and len(r) > 0:
+            return r[-1]
+        
         return None
 
 
@@ -756,6 +728,19 @@ class TContainer(TCore):
         """  """
 
         return str(self)
+
+
+    def toTree(self,strIndent=''):
+
+        """  """
+
+        strResult = f'{strIndent}{self.getTitleXML()} {self.getDateString()}\n'
+
+        for c in self.child:
+            if isinstance(c,TContainer):
+                strResult += c.toTree(strIndent + '   ')
+
+        return strResult
 
 
     @abstractmethod

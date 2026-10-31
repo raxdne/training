@@ -50,33 +50,29 @@ t.schedule(date(2025,1,1))
 #t.cutAfter(date(2026,1,1))
 #t.cutBefore(date(2025,11,1))
 
-print(t)
+print(t.toTree())
 
-#t.ins(b,date=date(2025,2,1))
-#t.ins(c,date=date(2025,4,1))
+t.insert(b,date=date(2025,2,1))
+t.insert(c,date=date(2025,4,1))
 
-#t.ins([c,b,c,b],date=date(2025,6,1))
+#t.insert([c,b,c,b],date=date(2025,6,1))
 
-#t.qy()
-        
-#for i in t.qy(index=[0,2,3]):
-#    print(i.title + ' ' + i.getDateString())
+s = t.query()
 
-#for i in t.qy(date=datetime(2025,2,1),type=Cycle,level=10):
-#    print(i.title + ' ' + i.getDateString())
+s = t.query(path=2)
+s = t.query(path=[2,3])
+       
+s = t.query(index=2)
+s = t.query(index=[2,3])
+       
+s = t.query(type=Bunch)
+s = t.query(type=Bunch,level=3)
+s = t.query(type=Period,date=date(2027,1,8))
+s = t.query(type=Bunch,date=date(2027,1,8),level=7)
 
-#t.query(type=Period,level=1)
-#t.query(type=Period,date=datetime(2025,2,1),level=2)
+s = t.query(type=Cycle,date=datetime(2025,3,22),level=5)
 
-#t.query(date=datetime(2025,2,1))
-#t.query(type=Period,date=datetime(2025,2,1))
-#t.query(type=Cycle,date=datetime(2025,1,14),level=5)
-#t.query(type=Cycle,date=datetime(2025,2,1),level=2)
-
-#t.query(index=1)
-#t.query(index=[1,3])
-
-#t.query(path=[1,3])
+s = t.getContainerByDate(date(2027,1,8))
 
 #t.schedule(date.today())
 #t.setTextOnly(False)
