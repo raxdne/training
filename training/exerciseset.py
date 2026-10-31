@@ -87,13 +87,6 @@ class ExerciseSet(TItem):
         return self
 
 
-    def getRepetitions(self):
-
-        """ legacy """
-        
-        return self.repetitions
-
-
     def getDuration(self, skipType=None):
 
         """  """

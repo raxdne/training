@@ -96,11 +96,13 @@ class Combination(TItem):
         """  """
 
         n = 0
-                
+
         for c in self.child:
-            if isinstance(c,Combination) or isinstance(c,ExerciseSet):
+            if isinstance(c,Combination):
                 n += c.getRepetitions()
-                
+            elif isinstance(c,ExerciseSet):
+                n += c.repetitions
+
         return n
 
 
