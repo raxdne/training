@@ -42,7 +42,7 @@ t.setDistStr('20')
 t.setDate(date(2025, 1, 7))
 print(repr(t))
 
-t = Unit(['2020-03-02', '10,0', 'Biking', '1h'])
+t = Unit(['2020-03-02', '10,0', 'Biking', '1h', 'ABC, DEF, GHI'])
 print(repr(t))
 
 t = Unit('2020-03-03T17:00:00+1:00;10;Biking;20min').appendDescription(['WWW',['YYY','ZZZ','http://www.demo.org/','garmin:12345678']])

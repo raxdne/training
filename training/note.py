@@ -39,6 +39,16 @@ class Note(TItem):
 
     """ class for standalone notes """
 
+    def __init__(self,s=None):
+
+        """  """
+
+        super().__init__()
+        
+        if s is not None and len(s) > 0:
+            self.parse(s)
+
+
     def __repr__(self):
 
         strResult = f'{self.__class__.__name__}{self.title}({self.dt!r})'
@@ -82,26 +92,13 @@ class Note(TItem):
         if o is None or not o:
             return False
         elif type(o) is str:
-            entry = o.split(';')
-            # REQ: test type of elements in entry
-            if len(entry) == 1:
-                # note only
-                entry.insert(0,'')
-                entry.insert(0,'')
-                entry.append('')
-                entry.append('')
-            elif len(entry) == 2:
-                # type + time only
-                entry.insert(0,'')
-                entry.insert(0,'')
-                entry.append('')
-            elif len(entry) == 3:
-                # dist + type + time
-                entry.insert(0,'')
-            return self.parse(entry)
-        elif type(o) is list and len(o) > 3:
-            self.setDateStr(o[0])
-            self.appendDescription(o[4:])
+            return self.parse(o.split(';'))
+        elif type(o) is list:
+            if len(o) == 1:
+                # title only
+                self.set(title=o[0])
+            elif len(o) > 3:
+                self.set(dt=o[0],title=o[2],description=o[4:])
             return True
         else:
             return False

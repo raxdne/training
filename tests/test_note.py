@@ -37,7 +37,7 @@ print(t.toHtmlTable())
 t1 = t.dup()
 print(t1.getDescriptionHTML())
 
-t2 = Note('2020-04-06;TEST, TTT')
+t2 = Note('20261001;;;;;TEST, TTT')
 t2.setDate(datetime(2025, 1, 7, 22, 0).astimezone(None))
 #t.setClock(time(8,15,0))
 #t.setDate(date(2025,1,1))

@@ -272,7 +272,7 @@ class Unit(TItem):
 
         """  """
 
-        return ((type(self.type) is str and self.type) and ((type(self._dist) is float and self._dist > 0.0) or self._d.total_seconds() > 0))
+        return ((isinstance(self._type,str) and self._type is not None) and ((isinstance(self._dist,float) and self._dist > 0.001) or self._d.total_seconds() > 0))
 
 
     def scale(self,f,p=None):
@@ -300,37 +300,20 @@ class Unit(TItem):
         if o is None or not o:
             return False
         elif type(o) is str:
-            entry = o.split(';')
-            # TODO: test elements of entry
-            if len(entry) == 1:
+            return self.parse(o.split(';'))
+        elif type(o) is list:
+            if len(o) == 1:
                 # type only
-                entry.insert(0,'')
-                entry.insert(0,'')
-                entry.append('')
-                entry.append('')
-            elif len(entry) == 2:
+                self.set(type=o[0])
+            elif len(o) == 2:
                 # type + time only
-                entry.insert(0,'')
-                entry.insert(0,'')
-                entry.append('')
-            elif len(entry) == 3:
-                # _dist + type + time
-                entry.insert(0,'')
-            return self.parse(entry)
-        elif type(o) is list and len(o) > 3:
-
-            if self.setTypeStr(o[2]):
-                self.d = o[3]
-                if self.setDistStr(o[1]):
-                    pass
-                else:
-                    self.setDistStr()
-
-                self.setDateStr(o[0])
-                self.appendDescription(o[4:])
-                return True
-            else:
-                return False
+                self.set(dt=o[0],type=o[1])
+            elif len(o) == 3:
+                # dist + type + time
+                self.set(dt=o[0],dist=o[1],type=o[2])
+            elif len(o) > 3:
+                self.set(dt=o[0],dist=o[1],type=o[2],d=o[3],description=o[4:])
+            return True
         else:
             return False
 

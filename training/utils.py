@@ -76,7 +76,7 @@ def parseFile(objContainer, listFilename, fUpdater=None):
         for l in content:
             if l is None or l == '' or re.match(r"^sep", l) or re.match(r"^\*", l):
                 pass
-            elif (fUpdater is not None and t.parse(fUpdater(l))) or t.parse(l):
+            elif (fUpdater is not None and t.parse(fUpdater(l))) or (t.parse(l) and t.isDefined()):
                 if t.dt is not None:
                     d_i = t.dt
                     if d0 is None or t.dt < d0:
@@ -120,13 +120,13 @@ def parseFile(objContainer, listFilename, fUpdater=None):
             pass
         elif delta.days < 365:
             for y in range(d0.year, d1.year+1):
-                objContainer.append(CalendarWeekPeriod(y))
+                objContainer.append(Period.CalendarWeekPeriod(y))
         elif delta.days < 3 * 365:
             for y in range(d0.year, d1.year+1):
-                objContainer.append(CalendarMonthPeriod(y))
+                objContainer.append(Period.CalendarMonthPeriod(y))
         else:
             for y in range(d0.year, d1.year+1):
-                objContainer.append(CalendarYearPeriod(y))
+                objContainer.append(Period.CalendarYearPeriod(y))
 
         for t in a:
             c = objContainer.getContainerByDate(t.dt)

@@ -62,6 +62,7 @@ style = """
     div:has(svg) {display: inline-block; white-space: nowrap;}
     div.training-date {margin: 2px 1px 2px 1px;}
     div.training-unit {margin: 2px 1px 2px 1px;}
+    div.training-note {margin: 2px 1px 2px 1px;}
     div.training-cycle {margin: 5px 5px 5px 5px;}
     div.training-period {margin: 5px 5px 5px 5px;}
     div.training-combination {margin: 5px 5px 5px 5px;}

@@ -50,7 +50,7 @@ class TItem(TCore):
 
         super().__init__(t)
 
-        self.dt = None
+        self._dt = None
         self.tPlan = None
         self.marker = False
 
@@ -109,79 +109,93 @@ class TItem(TCore):
         return True
 
 
-    def setDate(self,dtArg=None,dt_0=None,dt_1=None):
+    @property
+    def dt(self):
 
         """  """
 
-        # TODO: handle tPlan and dt as properties
+        return self._dt
 
-        if dtArg is None:
-            self.dt = None
-        elif type(dtArg) is date:
+
+    @dt.setter
+    def dt(self, *args):
+
+        """  """
+
+        if args[0] is None or args[0] == '':
+            pass
+        elif args[0] == '+':
+            # it's a combined unit (starts after its predecessor unit, same date)
+            pass
+        elif args[0] == 'sr':
+            self.tPlan = 'sunrise'
+        elif args[0] == 'ss':
+            self.tPlan = 'sunset'
+        elif isinstance(args[0],tuple):
+            self.dt = args[0][0]
+        elif isinstance(args[0],date):
             if self.tPlan is None:
-                return self.setDate(datetime.combine(dtArg,time(0)).astimezone(None),dt_0,dt_1)
+                self._dt = datetime.combine(args[0],time(0)).astimezone(None)
             else:
-                return self.setDate(datetime.combine(dtArg,self.tPlan).astimezone(None),dt_0,dt_1)
-        elif type(dtArg) is datetime:
-            if self.tPlan is not None and dtArg.time() == time(0):
-                return self.setDate(datetime.combine(dtArg.date(),self.tPlan).astimezone(None),dt_0,dt_1)
+                self._dt = datetime.combine(args[0],self.tPlan).astimezone(None)
+        elif isinstance(args[0],datetime):
+            if self.tPlan is not None and args[0].time() == time(0):
+                self._dt = datetime.combine(args[0].date(),self.tPlan).astimezone(None)
             else:
-                self.dt = dtArg
-                return self.dt
+                self._dt = args[0]
+        elif isinstance(args[0],str):
+            # canonical ISO Date+Time
+            m = re.match(r'\s*([0-9]{4}-*[0-9]{2}-*[0-9]{2})[\sT]+([0-2][0-9]:*[0-5][0-9]:*[0-5][0-9])(\+[0-1]*[0-9])*\s*',args[0])
+            if m is not None:
+                try:
+                    self._dt = datetime.fromisoformat(m.group(1) + 'T' + m.group(2)).astimezone(None)
+                except ValueError as e:
+                    print('error: ' + str(e), file=sys.stderr)
+                    return False
+            else:
+                # german Date
+                m = re.match(r'\b([0-9]{2})\.([0-9]{2})\.([0-9]{4})\b',args[0])
+                if m is not None:
+                    try:
+                        self._dt = datetime(int(m.group(3)), int(m.group(2)), int(m.group(1)),0,0,0).astimezone(None)
+                    except ValueError as e:
+                        print('error: ' + str(e), file=sys.stderr)
+                        return False
+                else:
+                    # canonical ISO Date
+                    m = re.match(r'\b([0-9]{4})-*([0-9]{2})-*([0-9]{2})\b',args[0])
+                    if m is not None:
+                        try:
+                            self._dt = datetime(int(m.group(1)), int(m.group(2)), int(m.group(3)),0,0,0).astimezone(None)
+                        except ValueError as e:
+                            print('error: ' + str(e), file=sys.stderr)
+                            return False
+                    else:
+                        # plan time only
+                        m = re.match(r'\b([0-2][0-9]:[0-5][0-9])\b',args[0])
+                        if m is not None:
+                            #print("time: ",m.group(1), file=sys.stderr)
+                            self.tPlan = time.fromisoformat(m.group(1) + ':00')
+                        else:
+                            print('ignoring: ',args[0], file=sys.stderr)
         else:
-            print('error: date ' + str(dtArg), file=sys.stderr)
+            print('error: date ' + str(args[0]), file=sys.stderr)
+
+
+    def setDate(self, *args):
+
+        """ legacy """
+
+        self.dt = args
 
         return None
 
 
     def setDateStr(self,strArg):
 
-        """  """
+        """ legacy """
 
-        if strArg is None or strArg == '':
-            pass
-        elif strArg == '+':
-            # it's a combined unit (starts after its predecessor unit, same date)
-            pass
-        elif strArg == 'sr':
-            self.tPlan = 'sunrise'
-        elif strArg == 'ss':
-            self.tPlan = 'sunset'
-        else:
-            # canonical ISO Date+Time
-            m = re.match(r'\s*([0-9]{4}-*[0-9]{2}-*[0-9]{2})[\sT]+([0-2][0-9]:*[0-5][0-9]:*[0-5][0-9])(\+[0-1]*[0-9])*\s*',strArg)
-            if m is not None:
-                try:
-                    self.dt = datetime.fromisoformat(m.group(1) + 'T' + m.group(2)).astimezone(None)
-                except ValueError as e:
-                    print('error: ' + str(e), file=sys.stderr)
-                    return False
-            else:
-                # german Date
-                m = re.match(r'\b([0-9]{2})\.([0-9]{2})\.([0-9]{4})\b',strArg)
-                if m is not None:
-                    try:
-                        self.dt = datetime(int(m.group(3)), int(m.group(2)), int(m.group(1)),0,0,0).astimezone(None)
-                    except ValueError as e:
-                        print('error: ' + str(e), file=sys.stderr)
-                        return False
-                else:
-                    # canonical ISO Date
-                    m = re.match(r'\b([0-9]{4})-*([0-9]{2})-*([0-9]{2})\b',strArg)
-                    if m is not None:
-                        try:
-                            self.dt = datetime(int(m.group(1)), int(m.group(2)), int(m.group(3)),0,0,0).astimezone(None)
-                        except ValueError as e:
-                            print('error: ' + str(e), file=sys.stderr)
-                            return False
-                    else:
-                        # plan time only
-                        m = re.match(r'\b([0-2][0-9]:[0-5][0-9])\b',strArg)
-                        if m is not None:
-                            #print("time: ",m.group(1), file=sys.stderr)
-                            self.tPlan = time.fromisoformat(m.group(1) + ':00')
-                        else:
-                            print('ignoring: ',strArg, file=sys.stderr)
+        self.dt = strArg
 
         return True
 
