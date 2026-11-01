@@ -508,7 +508,7 @@ class Bunch(TContainer):
 
         strResult += self.toSVGGanttBar(d_0)
         
-        # TODO: add unit marker if u.isMarked()
+        # REQ: add unit marker if u.isMarked()
 
         strResult += '</g>'
         strResult += '</svg>\n'
@@ -520,7 +520,7 @@ class Bunch(TContainer):
 
         """ returns SVG string of vertical and horizontal bars in Gantt Chart """
 
-        # TODO: make config.diagram_height configurable
+        # REQ: be config.diagram_height configurable
         config.diagram_height = 40 * (config.diagram_bar_height * 2) + 100
 
         x_i = (self.dateBegin - dateBase).days * 2

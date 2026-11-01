@@ -113,6 +113,8 @@ class TItem(TCore):
 
         """  """
 
+        # TODO: handle tPlan and dt as properties
+
         if dtArg is None:
             self.dt = None
         elif type(dtArg) is date:

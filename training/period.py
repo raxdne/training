@@ -842,7 +842,7 @@ class Period(TContainer):
 
         l = (self.dateEnd - self.dateBegin).days + 1
 
-        # TODO: make config.diagram_height configurable
+        # REQ: be config.diagram_height configurable
         config.diagram_height = 40 * (config.diagram_bar_height * 2) + 100
 
         x_i = (self.dateBegin - dateBase).days * 2

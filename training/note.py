@@ -83,7 +83,7 @@ class Note(TItem):
             return False
         elif type(o) is str:
             entry = o.split(';')
-            # TODO: test elements of entry
+            # REQ: test type of elements in entry
             if len(entry) == 1:
                 # note only
                 entry.insert(0,'')
