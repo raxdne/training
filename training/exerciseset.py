@@ -81,7 +81,7 @@ class ExerciseSet(TItem):
         """ generic setter """
         
         for key, value in kwargs.items():
-            if key in ['dt','description','repetitions','d']:
+            if key in ['dt','description','repetitions','d','short']:
                 setattr(self, key, value)
 
         return self
@@ -116,22 +116,6 @@ class ExerciseSet(TItem):
         else:
             self.img.append(o)
         
-        return self
-
-
-    def getShortNote(self):
-
-        """  """
-        
-        return self.strNote
-
-
-    def setShortNote(self,strArg=''):
-
-        """  """
-        
-        self.set(strNote=strArg)
-                
         return self
 
 
