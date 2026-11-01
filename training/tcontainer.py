@@ -578,7 +578,7 @@ class TContainer(TCore):
         self._length = timedelta(*args, **kwargs)
 
 
-    def setPeriod(self, l=0):
+    def setLength(self, l=0):
 
         """  """
 

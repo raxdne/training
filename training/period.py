@@ -122,7 +122,7 @@ class Period(TContainer):
                 l += c.getLength()
 
         if (self.length is None or self.length < 1) and l > 0:
-            self.setPeriod(l)
+            self.setLength(l)
 
         return self.length
 
@@ -228,7 +228,7 @@ class Period(TContainer):
 
         if type(n) is int and n > 0 and self.length >= n:
             self.scale((self.length + n) / self.length)
-            self.setPeriod(self.length + n)
+            self.setLength(self.length + n)
 
         return self
 
@@ -490,7 +490,7 @@ class Period(TContainer):
             #        del self.tag[i]
             #        i -= 1
 
-            self.setPeriod((self.dateEnd - d).days + 1)
+            self.setLength((self.dateEnd - d).days + 1)
             self.schedule(d)
             self.clean()
 
@@ -514,7 +514,7 @@ class Period(TContainer):
                         del self.child[i+1:]
                         break
 
-            self.setPeriod((d - self.dateBegin).days + 1)
+            self.setLength((d - self.dateBegin).days + 1)
             self.schedule(self.dateBegin)
             self.clean()
 

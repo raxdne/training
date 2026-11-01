@@ -73,7 +73,7 @@ t = Unit().set(color='#ffaaaa',title='LMN',dist=11,type='Running',dt=datetime(20
 #t.setDate(datetime(2025, 1, 7, 2, 0).astimezone(None),datetime(2025, 1, 7, 8, 0).astimezone(None),datetime(2025, 1, 7, 20, 0).astimezone(None))
 #t.setDate(datetime(2025, 1, 7, 22, 0).astimezone(None),datetime(2025, 1, 7, 8, 0).astimezone(None),datetime(2025, 1, 7, 20, 0).astimezone(None))
 #t.setClock(time(0))
-#t.setColor('#ffaaaa')
+#t.set(color='#ffaaaa')
 #print(t.toHtmlTable())
 #print(t.toXML())
 

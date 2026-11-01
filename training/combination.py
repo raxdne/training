@@ -93,7 +93,7 @@ class Combination(TItem):
 
     def getRepetitions(self):
 
-        """  """
+        """ returns the accumulated number of repetitions in a Circle """
 
         n = 0
 

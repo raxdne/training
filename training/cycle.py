@@ -109,11 +109,11 @@ class Cycle(TContainer):
                 self.append(a)
         elif isinstance(o,Cycle):
             self.child.extend(o.child)
-            self.setPeriod(len(self.child))
+            self.setLength(len(self.child))
         elif isinstance(o,Unit) or isinstance(o,Note):
             self.child.extend([[]])
             self.child[-1].append(o.dup())
-            self.setPeriod(len(self.child))
+            self.setLength(len(self.child))
         else:
             print('error: ' + str(o), file=sys.stderr)
 

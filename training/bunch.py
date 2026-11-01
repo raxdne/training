@@ -206,7 +206,7 @@ class Bunch(TContainer):
         elif isinstance(o,Bunch):
             if len(o.child) > 0:
                 self.child.append(o.child)
-            self.setPeriod(self.length + o.length)
+            self.setLength(self.length + o.length)
         elif isinstance(o,TItem):
             self.child.append((1,o))
         elif isinstance(o,tuple):
@@ -251,7 +251,7 @@ class Bunch(TContainer):
 
         if type(n) is int and n > 0 and self.length >= n:
             self.scale((self.length + n) / self.length)
-            self.setPeriod(self.length + n)
+            self.setLength(self.length + n)
 
         return self
 
@@ -313,7 +313,7 @@ class Bunch(TContainer):
             #        del self.tag[i]
             #        i -= 1
 
-            self.setPeriod((self.dateEnd - d).days + 1)
+            self.setLength((self.dateEnd - d).days + 1)
             self.schedule(d)
             self.clean()
 
@@ -333,7 +333,7 @@ class Bunch(TContainer):
                 if r > 0:
                     self.child[i] = (r, self.child[i][1])
 
-            self.setPeriod((d - self.dateBegin).days + 1)
+            self.setLength((d - self.dateBegin).days + 1)
             self.schedule(self.dateBegin)
             self.clean()
 

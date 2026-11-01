@@ -71,8 +71,7 @@ def BasicsGeneral():
 
 
 def BasicsAlternative():
-    p = BasicsGeneral()
-    p.setTitleStr('Alternative Basics')
+    p = BasicsGeneral('Alternative Basics')
     p.scale(1.2)
     p.appendDescription('Extension')
     
