@@ -228,12 +228,10 @@ class Unit(TItem):
 
     def getDuration(self, skipType=None):
 
-        """  """
+        """ returns the duration of unit, if type is not matching 'skipType' """
         
-        if self.type is None or (skipType is not None and re.match(skipType,self.type)):
+        if self.type is not None and (skipType is None or not re.match(skipType,self.type)):
             # ignoring no types and skip pattern matches
-            pass
-        elif self.type is not None and self.type:
             return self.d
 
         return Duration(0)
@@ -270,7 +268,7 @@ class Unit(TItem):
        return (self.type is None or p is None or re.match(p,self.type))
 
 
-    def isCountable(self):
+    def isDefined(self):
 
         """  """
 

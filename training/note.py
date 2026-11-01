@@ -28,6 +28,7 @@ from datetime import timedelta, date, datetime, time, timezone
 from icalendar import Calendar, Event, Alarm
 
 from training import config as config
+from training.duration import Duration
 from training.titem import TItem
 
 #
@@ -104,6 +105,13 @@ class Note(TItem):
             return True
         else:
             return False
+
+
+    def getDuration(self, skipType=None):
+
+        """  """
+        
+        return Duration(0)
 
 
     def scale(self,f,p=None):

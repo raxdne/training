@@ -50,7 +50,7 @@ class TContainer(TCore):
         """  """
 
         super().__init__(t)
-        self.periodInt = l
+        self.length = l
 
         self.child = []
 
@@ -74,7 +74,7 @@ class TContainer(TCore):
 
     def __repr__(self):
 
-        strResult = f'{self.__class__.__name__}([{self.dateBegin!r},{self.dateEnd!r},{self.child!r},{self.periodInt!r}])'
+        strResult = f'{self.__class__.__name__}([{self.dateBegin!r},{self.dateEnd!r},{self.child!r},{self.length!r}])'
         if self.hasDescription():
             strResult += f'.appendDescription({self.description!r})'
             
@@ -109,14 +109,6 @@ class TContainer(TCore):
         """  """
 
         pass        
-
-
-    @abstractmethod
-    def getLength(self):
-
-        """ return calculated length """
-
-        pass
 
 
     @abstractmethod
@@ -235,10 +227,10 @@ class TContainer(TCore):
         if self.dateFixed is not None:
             # keep fixed date and schedule childs
             self.dateBegin = self.dateFixed
-            self.dateEnd = self.dateBegin + timedelta(days=(self.periodInt - 1))
+            self.dateEnd = self.dateBegin + timedelta(days=(self.length - 1))
         elif type(argDateOrYear) is date:
             self.dateBegin = argDateOrYear
-            self.dateEnd = self.dateBegin + timedelta(days=(self.periodInt - 1))
+            self.dateEnd = self.dateBegin + timedelta(days=(self.length - 1))
         else:
             try:
                 self.dateBegin = date(argDateOrYear, intMonth, intDay)
@@ -571,28 +563,36 @@ class TContainer(TCore):
 
 
     @property
-    def periodInt(self):
+    def length(self):
 
         """  """
 
-        return self._period.days
+        return self._length.days
 
 
-    @periodInt.setter
-    def periodInt(self, *args, **kwargs):
-
-        """  """
-
-        self._period = timedelta(*args, **kwargs)
-
-
-    def setPeriod(self, l=None):
+    @length.setter
+    def length(self, *args, **kwargs):
 
         """  """
 
-        self.periodInt = l
+        self._length = timedelta(*args, **kwargs)
+
+
+    def setPeriod(self, l=0):
+
+        """  """
+
+        self.length = l
 
         return self
+
+
+    @abstractmethod
+    def getLength(self):
+
+        """ return calculated length """
+
+        pass
 
 
     def swap(self,a,b):

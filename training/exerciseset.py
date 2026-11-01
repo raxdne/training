@@ -89,7 +89,7 @@ class ExerciseSet(TItem):
 
     def getDuration(self, skipType=None):
 
-        """  """
+        """ returns a estimated duration, based on 'repetitions' """
         
         return timedelta(seconds=self.repetitions * 3)
 

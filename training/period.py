@@ -114,17 +114,17 @@ class Period(TContainer):
 
     def getLength(self):
 
-        """ return length of period """
+        """ returns the calculated length of period """
 
         l = 0
         for c in self.child:
             if isinstance(c,TContainer):
                 l += c.getLength()
 
-        if (self.periodInt is None or self.periodInt < 1) and l > 0:
+        if (self.length is None or self.length < 1) and l > 0:
             self.setPeriod(l)
 
-        return self.periodInt
+        return self.length
 
 
     def getItem(self,index):
@@ -144,20 +144,18 @@ class Period(TContainer):
 
     def getDuration(self, skipType=None):
 
-        """ return a timedelta """
+        """ returns the calculated duration, if type is not matching 'skipType' """
 
-        # TODO: use self.data
+        r = 0
 
         if skipType is None:
             skipType = self.skipType
 
-        intResult = 0
-
         for u in self.child:
             if isinstance(u,TContainer):
-                intResult += u.getDuration(skipType).total_seconds()
+                r += u.getDuration(skipType).total_seconds()
 
-        return timedelta(seconds=intResult)
+        return timedelta(seconds=r)
 
 
     def getNumberOfCycles(self):
@@ -214,7 +212,7 @@ class Period(TContainer):
                 self.append(a)
         elif isinstance(o,TContainer):
             self.child.append(o.dup())
-            self.periodInt += o.getLength()
+            self.length += o.getLength()
             #self.schedule()
         elif isinstance(o,Note):
             self.child.append(o.dup())
@@ -228,9 +226,9 @@ class Period(TContainer):
 
         """ append last n days at the end """
 
-        if type(n) is int and n > 0 and self.periodInt >= n:
-            self.scale((self.periodInt + n) / self.periodInt)
-            self.setPeriod(self.periodInt + n)
+        if type(n) is int and n > 0 and self.length >= n:
+            self.scale((self.length + n) / self.length)
+            self.setPeriod(self.length + n)
 
         return self
 
@@ -259,7 +257,7 @@ class Period(TContainer):
             if 'date' in kwargs:
                 for a in o:
                     objResult = self.insert(a,**kwargs)
-                    kwargs['date'] += timedelta(days=a.periodInt)
+                    kwargs['date'] += timedelta(days=a.length)
                 self.dateEnd = kwargs['date']
             else:
                 for a in o:

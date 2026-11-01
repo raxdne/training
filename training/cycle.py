@@ -472,7 +472,7 @@ class Cycle(TContainer):
                     pass 
                 elif isinstance(u,Combination):
                     intResult += u.getNumberOfUnits(dt0,dt1)
-                elif isinstance(u,Unit) and u.isCountable():
+                elif isinstance(u,Unit) and u.isDefined():
                     intResult += 1
 
         return intResult
@@ -520,20 +520,19 @@ class Cycle(TContainer):
 
     def getDuration(self, skipType=None):
 
-        """ return a timedelta """
+        """ returns the calculated duration, if type is not matching 'skipType' """
 
-        # TODO: use self.data
+        r = 0
 
         if skipType is None:
             skipType = self.skipType
 
-        intResult = 0
         for v in self.child:
             for u in v:
-                if (isinstance(u,Unit) and u.isCountable()) or isinstance(u,Combination):
-                    intResult += u.getDuration(skipType).total_seconds()
+                if (isinstance(u,Unit) and u.isDefined()) or isinstance(u,Combination) or isinstance(u,ExerciseSet):
+                    r += u.getDuration(skipType).total_seconds()
 
-        return timedelta(seconds=intResult)
+        return timedelta(seconds=r)
 
 
     def scale(self,f,p=None):
@@ -583,7 +582,7 @@ class Cycle(TContainer):
                     if u.dt is None or (dt0 is not None and u.dt.date() < dt0) or (dt1 is not None and dt1 < u.dt.date()):
                         # u is out of interval
                         pass 
-                    elif (isinstance(u,Unit) and u.isCountable()) or isinstance(u,Combination):
+                    elif (isinstance(u,Unit) and u.isDefined()) or isinstance(u,Combination):
                         self.data.extend(u.stat(skipType))
 
         return self.data

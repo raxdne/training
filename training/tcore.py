@@ -58,6 +58,14 @@ class TCore(ABC):
 
         
     @abstractmethod
+    def getDuration(self, skipType=None):
+
+        """  """
+        
+        pass
+
+
+    @abstractmethod
     def scale(self,f,p=None):
 
         """  """

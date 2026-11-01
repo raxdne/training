@@ -106,7 +106,7 @@ class Bunch(TContainer):
 
         """ return length of cycle """
 
-        return self.periodInt
+        return self.length
 
 
     def getNumberOfUnits(self, dt0=None, dt1=None):
@@ -123,20 +123,19 @@ class Bunch(TContainer):
 
     def getDuration(self, skipType=None):
 
-        """ return a timedelta """
+        """ returns the calculated duration, if type is not matching 'skipType' """
 
-        # TODO: use self.data
+        r = 0
 
         if skipType is None:
             skipType = self.skipType
 
-        intResult = 0
         for v in self.child:
             u = v[1]
-            if (isinstance(u,Unit) and u.isCountable()) or isinstance(u,Combination):
-                intResult += v[0] * u.getDuration(skipType).total_seconds()
+            if (isinstance(u,Unit) and u.isDefined()) or isinstance(u,Combination) or isinstance(u,ExerciseSet):
+                r += v[0] * u.getDuration(skipType).total_seconds()
 
-        return timedelta(seconds=intResult)
+        return timedelta(seconds=r)
 
 
     def scale(self,f,p=None):
@@ -165,7 +164,7 @@ class Bunch(TContainer):
 
         for v in self.child:
             u = v[1]
-            if (isinstance(u,Unit) and u.isCountable()) or isinstance(u,Combination):
+            if (isinstance(u,Unit) and u.isDefined()) or isinstance(u,Combination):
                 self.data.extend(v[0] * u.stat(skipType))
 
         return self.data
@@ -180,7 +179,7 @@ class Bunch(TContainer):
 
         for v in self.child:
             u = v[1]
-            if (isinstance(u,Unit) and u.isCountable()) or isinstance(u,Combination):
+            if (isinstance(u,Unit) and u.isDefined()) or isinstance(u,Combination):
                 u.updateValues(dictArg)
 
         return self
@@ -207,7 +206,7 @@ class Bunch(TContainer):
         elif isinstance(o,Bunch):
             if len(o.child) > 0:
                 self.child.append(o.child)
-            self.setPeriod(self.periodInt + o.periodInt)
+            self.setPeriod(self.length + o.length)
         elif isinstance(o,TItem):
             self.child.append((1,o))
         elif isinstance(o,tuple):
@@ -241,7 +240,7 @@ class Bunch(TContainer):
         """ insert every n-th day m extra days """
 
         if type(n) is int and n > 0 and len(self.child) > n:
-            self.periodInt = self.periodInt * (n - 1) * m
+            self.length = self.length * (n - 1) * m
 
         return self
 
@@ -250,9 +249,9 @@ class Bunch(TContainer):
 
         """ append last n days at the end """
 
-        if type(n) is int and n > 0 and self.periodInt >= n:
-            self.scale((self.periodInt + n) / self.periodInt)
-            self.setPeriod(self.periodInt + n)
+        if type(n) is int and n > 0 and self.length >= n:
+            self.scale((self.length + n) / self.length)
+            self.setPeriod(self.length + n)
 
         return self
 
@@ -328,7 +327,7 @@ class Bunch(TContainer):
         assert type(d) is date
 
         if self.dateBegin <= d and d < self.dateEnd:
-            f = (d - self.dateBegin).days / self.periodInt
+            f = (d - self.dateBegin).days / self.length
             for i in range(len(self.child)):
                 r = round(self.child[i][0] * f)
                 if r > 0:
@@ -580,7 +579,7 @@ class Bunch(TContainer):
         strResult += self.getDescriptionFreemind()
 
         d_i = self.dateBegin
-        for d in range(self.periodInt):
+        for d in range(self.length):
             strResult += '<node TEXT="' + d_i.strftime("%Y-%m-%d %a") + '"'
             if d_i.isoweekday() == 6 or d_i.isoweekday() == 7:
                 strResult += ' BACKGROUND_COLOR="#eeeeee"'

@@ -121,7 +121,7 @@ class Dummy(TContainer):
 print('Module Test: ' + __file__ + '\n')
 
 t = Dummy('XYZ')
-t.periodInt = 12
+t.length = 12
 print(repr(t))
 print(hasattr(t,'title'))
 print(t)

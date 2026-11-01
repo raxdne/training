@@ -190,7 +190,7 @@ class Combination(TItem):
             if u.dt is not None and ((dt0 is not None and u.dt.date() < dt0) or (dt1 is not None and dt1 < u.dt.date())):
                 # u is out of interval
                 pass 
-            elif isinstance(u,Unit) and u.isCountable():
+            elif isinstance(u,Unit) and u.isDefined():
                 intResult += 1
 
         return intResult
@@ -198,7 +198,7 @@ class Combination(TItem):
 
     def getRepresentativeAlternative(self, skipType=None):
 
-        """ return the representative Unit of this combination (longest duration) """
+        """ returns the representative Unit of this combination (longest duration) """
 
         r = None
 
@@ -223,15 +223,14 @@ class Combination(TItem):
 
     def getDuration(self, skipType=None):
 
-        """ return a timedelta """
+        """ returns the calculated duration, if type is not matching 'skipType' """
 
         intResult = 0
         if len(self.child) < 1:
             pass
         elif self.logicAnd:
             for u in self.child:
-                if isinstance(u,Combination) or isinstance(u,Unit) or isinstance(u,ExerciseSet) or isinstance(u,Pause):
-                    intResult += u.getDuration(skipType).total_seconds() + 15
+                intResult += u.getDuration(skipType).total_seconds() + 15
         else:
             # Alternatives
             intResult = self.getRepresentativeAlternative(skipType).getDuration().total_seconds()
@@ -260,7 +259,7 @@ class Combination(TItem):
 
         if self.logicAnd:
             for u in self.child:
-                if isinstance(u,Combination) or isinstance(u,ExerciseSet) or (isinstance(u,Unit) and u.isCountable()):
+                if isinstance(u,Combination) or isinstance(u,ExerciseSet) or (isinstance(u,Unit) and u.isDefined()):
                     listResult.extend(u.stat(skipType))
         else:
             # stat longest unit of alternatives only
