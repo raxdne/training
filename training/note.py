@@ -89,6 +89,9 @@ class Note(TItem):
 
         """  """
         
+        # reset Note first
+        self.set(dt=None,title=None,description=None)
+        
         if o is None or not o:
             return False
         elif type(o) is str:

@@ -296,6 +296,9 @@ class Unit(TItem):
     def parse(self,o):
 
         """  """
+
+        # reset Unit first
+        self.set(dt=None,dist=None,type=None,d=None,description=None)
         
         if o is None or not o:
             return False

@@ -27,7 +27,7 @@ from typing import final
 # https://uibakery.io/regex-library/url-regex-python
 url_pattern = "^https?:\\/\\/(?:www\\.)?[-a-zA-Z0-9@:%._\\+~#=]{1,256}\\.[a-zA-Z0-9()]{1,6}\\b(?:[-a-zA-Z0-9()@:%_\\+.~#?&\\/=]*)$"
 
-re_garmin = re.compile('^garmin:([0-9]+)')
+re_garmin = re.compile('garmin:([0-9]+)')
 prefix_garmin = 'https://connect.garmin.com/app/activity/'
 
 
@@ -140,9 +140,9 @@ class TCore(ABC):
 
         if o is None or not o:
             self._descr = []
-        elif type(o) is str:
+        elif isinstance(o,str):
             self._descr.append(o)
-        elif type(o) is list:
+        elif isinstance(o,list):
             self._descr.extend(o)
 
 
@@ -166,13 +166,13 @@ class TCore(ABC):
 
         """ wrapper for legacy code only """
 
-        if o is None or not o:
+        if o is None or len(o) < 1:
             pass
         elif not self._descr:
             self.description = o
-        elif type(o) is str:
+        elif isinstance(o,str):
             self._descr.append(o)
-        elif type(o) is list:
+        elif isinstance(o,list):
             self._descr.extend(o)
 
         return self
@@ -212,114 +212,93 @@ class TCore(ABC):
         self.appendDescription(_fixIt(r))
 
 
-    def getDescriptionString(self,listArg=None):
+    def getDescriptionString(self,o=None):
 
         """ returns a string of nested self._descr """
 
-        strResult = ''
+        r = ''
 
-        if listArg is None:
-            strResult += self.getDescriptionString(self._descr)
-        elif type(listArg) is list and len(listArg) == 2 and type(listArg[0]) is str and type(listArg[1]) is list:
-            strResult += ' {}'.format(listArg[0]) + self.getDescriptionString(listArg[1])
-        elif type(listArg) is list and listArg:
-            for c in listArg:
-                if type(c) is str:
-                    strResult += ' ' + c
-                elif type(c) is list:
-                    strResult += self.getDescriptionString(c)
+        if o is None:
+            r += self.getDescriptionString(self._descr)
+        elif isinstance(o,list) and len(o) == 2 and isinstance(o[0],str) and isinstance(o[1],list):
+            r += ' {}'.format(o[0]) + self.getDescriptionString(o[1])
+        elif isinstance(o,list) and len(o) > 0:
+            for c in o:
+                if isinstance(c,str) and len(c) > 0:
+                    r += ' ' + c
+                elif isinstance(c,list):
+                    r += self.getDescriptionString(c)
 
-        return strResult
+        return r
 
 
-    def getDescriptionSVG(self,listArg=None):
+    def getDescriptionSVG(self,o=None):
 
         """ returns a XML/SVG string of nested self.description """
 
-        strResult = self.getDescriptionString().replace("&", "&amp;").replace("\"", "&quot;").replace("'", "&apos;").replace("<", "&lt;").replace(">", "&gt;")
-
-        return strResult
+        return self.getDescriptionString().replace("&", "&amp;").replace("\"", "&quot;").replace("'", "&apos;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-    def getDescriptionHTML(self,listArg=None):
+    def getDescriptionHTML(self,o=None):
 
         """ returns a HTML string of nested self.description """
 
-        strResult = ''
+        r = ''
 
-        if listArg is None:
+        if o is None:
             f = _flatten(self.description)
             if len(f) == 1:
-                # only one item
-                if re.match(re_garmin, f[0]):
-                    strResult += f' <a target="_blank" href="{prefix_garmin}{re.match(re_garmin, f[0]).group(1)}">Garmin</a>'
-                elif re.match(url_pattern, f[0]):
-                    strResult += ' <a target="_blank" href="{url}">{url}</a>'.format(url=f[0].replace("&", "&amp;").replace("\"", "&quot;").replace("'", "&apos;").replace("<", "&lt;").replace(">", "&gt;"))
-                else:
-                    strResult += ' <span>' + f[0].replace("&", "&amp;").replace("\"", "&quot;").replace("'", "&apos;").replace("<", "&lt;").replace(">", "&gt;") + '</span>'
+                # only single item
+                r += _getLinks(f[0])
             elif len(f) > 1:
-                strResult += '<ul>' + self.getDescriptionHTML(self.description) + '</ul>'
-        elif type(listArg) is list and len(listArg) == 2 and type(listArg[0]) is str and type(listArg[1]) is list:
+                r += '<ul>' + self.getDescriptionHTML(self.description) + '</ul>'
+        elif isinstance(o,list) and len(o) == 2 and isinstance(o[0],str) and isinstance(o[1],list):
             # list item + childs
-            strResult += '<li>'
-            if re.match(re_garmin, listArg[0]):
-                strResult += f'<a target="_blank" href="{prefix_garmin}{re.match(re_garmin, listArg[0]).group(1)}">Garmin</a>'
-            elif re.match(url_pattern, listArg[0]):
-                strResult += '<a target="_blank" href="{url}">{url}</a>'.format(url=listArg[0].replace("&", "&amp;").replace("\"", "&quot;").replace("'", "&apos;").replace("<", "&lt;").replace(">", "&gt;"))
-            else:
-                strResult += listArg[0]
-            strResult += '</li>\n'
-            strResult += '<ul>' + self.getDescriptionHTML(listArg[1]) + '</ul>\n'
-        elif type(listArg) is list and listArg:
+            r += '<li>' + _getLinks(o[0]) + '</li>\n'
+            r += '<ul>' + self.getDescriptionHTML(o[1]) + '</ul>\n'
+        elif isinstance(o,list) and len(o) > 0:
             # list items
-            for c in listArg:
-                if type(c) is str and c:
-                    strResult += '<li>'
-                    if re.match(re_garmin, c):
-                        strResult += f'<a target="_blank" href="{prefix_garmin}{re.match(re_garmin, c).group(1)}">Garmin</a>'
-                    elif re.match(url_pattern, c):
-                        strResult += '<a target="_blank" href="{url}">{url}</a>'.format(url=c.replace("&", "&amp;").replace("\"", "&quot;").replace("'", "&apos;").replace("<", "&lt;").replace(">", "&gt;"))
-                    else:
-                        strResult += c.replace("&", "&amp;").replace("\"", "&quot;").replace("'", "&apos;").replace("<", "&lt;").replace(">", "&gt;")
-                    strResult += '</li>\n'
-                elif type(c) is list:
-                    strResult += self.getDescriptionHTML(c)
+            for c in o:
+                if isinstance(c,str) and c:
+                    r += '<li>' + _getLinks(c) + '</li>\n'
+                elif isinstance(c,list):
+                    r += self.getDescriptionHTML(c)
 
-        return strResult
+        return r
 
 
-    def getDescriptionFreemind(self,listArg=None):
+    def getDescriptionFreemind(self,o=None):
 
         """ returns a Freemind XML string of nested self.description """
 
-        strResult = ''
+        r = ''
 
-        if listArg is None:
-            strResult += self.getDescriptionFreemind(self.description)
-        elif type(listArg) is str and listArg:
-            strResult += '<node TEXT="{}"'.format(listArg.replace("&", "&amp;").replace("\"", "&quot;").replace("'", "&apos;").replace("<", "&lt;").replace(">", "&gt;"))
-            if re.match(url_pattern, listArg):
-                strResult += ' LINK="{}"'.format(listArg.replace("&", "&amp;").replace("\"", "&quot;").replace("'", "&apos;").replace("<", "&lt;").replace(">", "&gt;"))
-            strResult += '/>\n'
-        elif type(listArg) is list and len(listArg) == 2 and type(listArg[0]) is str and type(listArg[1]) is list:
+        if o is None:
+            r += self.getDescriptionFreemind(self.description)
+        elif isinstance(o,str) and len(o) > 0:
+            r += '<node TEXT="{}"'.format(o.replace("&", "&amp;").replace("\"", "&quot;").replace("'", "&apos;").replace("<", "&lt;").replace(">", "&gt;"))
+            if re.match(url_pattern, o):
+                r += ' LINK="{}"'.format(o.replace("&", "&amp;").replace("\"", "&quot;").replace("'", "&apos;").replace("<", "&lt;").replace(">", "&gt;"))
+            r += '/>\n'
+        elif isinstance(o,list) and len(o) == 2 and isinstance(o[0],str) and isinstance(o[1],list):
             """ tupel (str . list) """
 
-            strResult += '<node FOLDED="{}" TEXT="{}"'.format('true',listArg[0])
-            if re.match(url_pattern, listArg[0]):
-                strResult += ' LINK="{}"'.format(listArg[0].replace("&", "&amp;").replace("\"", "&quot;").replace("'", "&apos;").replace("<", "&lt;").replace(">", "&gt;"))
-            strResult += '>\n'
+            r += '<node FOLDED="{}" TEXT="{}"'.format('true',o[0])
+            if re.match(url_pattern, o[0]):
+                r += ' LINK="{}"'.format(o[0].replace("&", "&amp;").replace("\"", "&quot;").replace("'", "&apos;").replace("<", "&lt;").replace(">", "&gt;"))
+            r += '>\n'
 
-            for c in listArg[1:]:
-                strResult += self.getDescriptionFreemind(c)
+            for c in o[1:]:
+                r += self.getDescriptionFreemind(c)
 
-            strResult += '</node>\n'
+            r += '</node>\n'
 
-        elif type(listArg) is list:
+        elif isinstance(o,list) and len(o) > 0:
             """ a list, but single element only """
-            for c in listArg:
-                strResult += self.getDescriptionFreemind(c)
+            for c in o:
+                r += self.getDescriptionFreemind(c)
 
-        return strResult
+        return r
 
 
     def getDescriptionXML(self):
@@ -336,58 +315,82 @@ class TCore(ABC):
         return self.title.replace("&", "&amp;").replace("\"", "&quot;").replace("'", "&apos;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-def _fixIt(listArg=[]):
+def _getLinks(s):
+
+    """ returns an augmented HTML string of s """
+
+    r = s
+
+    m = re.search(re_garmin,s)
+    if m is not None:
+        r = _getLinks(s[:m.span()[0]])
+        r += f' <a target="_blank" href="{prefix_garmin}{s[m.span()[0]:m.span()[1]]}">Garmin</a>'
+        r += _getLinks(s[m.span()[1]:])
+
+    m = re.search(url_pattern,r)
+    if m is not None:
+        rr = r[:m.span()[0]]
+        rr += f' <a target="_blank" href="{r[m.span()[0]:m.span()[1]]}">{r[m.span()[0]:m.span()[1]]}</a>'
+        rr += _getLinks(r[m.span()[1]:])
+        r = rr
+
+    # REQ: detect Hash tags
+
+    return r
+
+
+def _fixIt(o=[]):
 
     """ fix nesting """
 
-    listResult = []
+    r = []
 
-    if type(listArg) is list and len(listArg) == 1 and type(listArg[0]) is list:
-        return _fixIt(listArg[0])
-    elif type(listArg[0]) is str:
-        for e in listArg[1:]:
-            if type(e) is list and len(e) == 1 and type(e[0]) is str:
-                listResult.append(e[0])
-            elif type(e) is list:
-                listResult.append(_fixIt(e))
+    if isinstance(o,list) and len(o) == 1 and isinstance(o[0],list):
+        return _fixIt(o[0])
+    elif isinstance(o[0],str):
+        for e in o[1:]:
+            if isinstance(e,list) and len(e) == 1 and isinstance(e[0],str):
+                r.append(e[0])
+            elif isinstance(e,list):
+                r.append(_fixIt(e))
 
-        return [listArg[0],listResult]
+        return [o[0],r]
     else:
-        return listArg
+        return o
 
 
-def _appendTo(intDepth=0,listArg=[],strArg=''):
+def _appendTo(intDepth=0,o=[],s=''):
 
     # search for last element where depth < intDepth => parent list
 
-    l = listArg
+    l = o
     d = 0
-    while d < intDepth and type(l[-1]) is list:
+    while d < intDepth and isinstance(l[-1],list):
         l = l[-1]
         d += 1
 
-    l.append([strArg])
+    l.append([s])
 
 
 def _flatten(o):
 
-    """ returns a string of nested self.description """
+    """ returns a string of nested rdescription """
 
-    listResult=[]
+    r=[]
 
-    if o is None:
+    if o is None or len(o) < 1:
         pass
-    elif type(o) is str and o:
-        listResult = [o]
-    elif type(o) is list and o:
+    elif isinstance(o,str):
+        r = [o]
+    elif isinstance(o,list):
         for c in o:
             if not c:
                 pass
-            elif type(c) is str:
-                listResult.append(c)
-            elif type(c) is list:
-                listResult.extend(_flatten(c))
+            elif isinstance(c,str):
+                r.append(c)
+            elif isinstance(c,list):
+                r.extend(_flatten(c))
 
-    return listResult
+    return r
 
 
