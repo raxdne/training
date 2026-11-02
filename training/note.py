@@ -155,7 +155,7 @@ class Note(TItem):
 
         """  """
 
-        return f'<text x="{x + config.diagram_bar_height / 2}" y="{y + config.diagram_bar_height}">{self.getDescriptionString()}<title>{str(self)}</title></text>\n'
+        return f'<text x="{x + config.diagram_bar_height / 2}" y="{y + config.diagram_bar_height}">{self.title}{self.getDescriptionString()}<title>{str(self)}</title></text>\n'
 
 
     def toFreemindNode(self):

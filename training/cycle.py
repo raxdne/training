@@ -747,7 +747,7 @@ class Cycle(TContainer):
                 for u in v:
                     if isinstance(u,Note):
                         # collect all notes of day v
-                        n += u.getDescriptionString() + ' '
+                        n += f'{u.title}{u.getDescriptionString()} '
                     else:
                         strResult += u.toSVG(x_i,y)
                         if isinstance(u,Unit) or isinstance(u,Combination):
