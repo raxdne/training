@@ -300,7 +300,7 @@ class Unit(TItem):
         # reset Unit first
         self.set(dt=None,dist=None,type=None,d=None,description=None)
         
-        if o is None or not o:
+        if o is None or len(o) < 1:
             return False
         elif isinstance(o,str):
             return self.parse(o.split(';'))

@@ -76,7 +76,7 @@ def parseFile(objContainer, listFilename, fUpdater=None):
         for l in content:
             if l is None or l == '' or re.match(r"^sep", l) or re.match(r"^\*", l):
                 pass
-            elif (fUpdater is not None and t.parse(fUpdater(l))) or (t.parse(l) and t.isDefined()):
+            elif ((fUpdater is not None and t.parse(fUpdater(l))) or t.parse(l)) and t.isDefined():
                 if t.dt is not None:
                     d_i = t.dt
                     if d0 is None or t.dt < d0:
