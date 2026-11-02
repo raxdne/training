@@ -249,9 +249,9 @@ class TCore(ABC):
             f = _flatten(self.description)
             if len(f) == 1:
                 # only single item
-                r += _getLinks(f[0])
+                r += ' ' + _getLinks(f[0])
             elif len(f) > 1:
-                r += '<ul>' + self.getDescriptionHTML(self.description) + '</ul>'
+                r += '<ul>' + self.getDescriptionHTML(f) + '</ul>'
         elif isinstance(o,list) and len(o) == 2 and isinstance(o[0],str) and isinstance(o[1],list):
             # list item + childs
             r += '<li>' + _getLinks(o[0]) + '</li>\n'
@@ -374,23 +374,24 @@ def _appendTo(intDepth=0,o=[],s=''):
 
 def _flatten(o):
 
-    """ returns a string of nested rdescription """
+    """ returns a string of nested description """
 
     r=[]
 
     if o is None or len(o) < 1:
         pass
     elif isinstance(o,str):
-        r = [o]
+        r = re.split(r'[\t ]*,[\t ]*',o)
     elif isinstance(o,list):
         for c in o:
-            if not c:
-                pass
-            elif isinstance(c,str):
-                r.append(c)
+            if isinstance(c,str):
+                rr = re.split(r'[\t ]*,[\t ]*',c)
+                if len(rr) > 1:
+                    r.extend(rr)
+                else:
+                    r.append(c)
             elif isinstance(c,list):
                 r.extend(_flatten(c))
 
     return r
-
 

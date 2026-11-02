@@ -34,6 +34,55 @@ class Dummy(TCore):
         super().__init__(t)
 
 
+    def set(self,**kwargs):
+        
+        """ generic setter """
+
+        pass
+
+        
+    def getDuration(self, skipType=None):
+
+        """  """
+        
+        pass
+
+
+    def scale(self,f,p=None):
+
+        """  """
+
+        pass
+
+
+    def toCSV(self):
+
+        """  """
+
+        pass
+
+
+    def toSqlite(self):
+
+        """  """
+
+        pass
+
+
+    def to_ical(self,cal):
+
+        """  """
+
+        pass
+
+
+    def toFreemindNode(self):
+
+        """  """
+
+        pass
+
+
 
 print('Module Test: ' + __file__ + '\n')
 
@@ -52,4 +101,10 @@ t.description.extend(['WWW',['YYY','ZZZ','http://www.demo.org/']])
 t.appendDescription('garmin:12345678')
 
 print(t)
+
+t = Dummy()
+t.title = 'QLB'
+#t.description = 'AAA BBB CCC  DDD EEE'
+t.description = 'AAA, BBB,CCC, DDD ,EEE'
+print(t.getDescriptionHTML())
 
