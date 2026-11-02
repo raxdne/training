@@ -17,6 +17,8 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
 
+from datetime import date, datetime, timedelta
+
 #
 # Module Variables
 #
@@ -115,8 +117,7 @@ script = """
 </script>
 """
 
-footer = '<hr/><p align="right">Created using <a target="_blank" href="https://github.com/raxdne/training">training</a></p>\n'
-
+footer = f'<hr/><p align="right">Created using <a target="_blank" href="https://github.com/raxdne/training">training</a> at {datetime.now()}</p>\n'
 
 def getSettingsStr():
 
