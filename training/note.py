@@ -79,7 +79,7 @@ class Note(TItem):
         """ generic setter """
         
         for key, value in kwargs.items():
-            if key in ['dt','description','title']:
+            if key in ['dt','title','description']:
                 setattr(self, key, value)
 
         return self
@@ -94,14 +94,14 @@ class Note(TItem):
         
         if o is None or not o:
             return False
-        elif type(o) is str:
+        elif isinstance(o,str):
             return self.parse(o.split(';'))
-        elif type(o) is list:
+        elif isinstance(o,list):
             if len(o) == 1:
                 # title only
                 self.set(title=o[0])
-            elif len(o) > 3:
-                self.set(dt=o[0],title=o[2],description=o[4:])
+            elif len(o) > 1:
+                self.set(dt=o[0],title=o[5],description=o[6:])
             return True
         else:
             return False
@@ -141,7 +141,7 @@ class Note(TItem):
 
         """  """
 
-        return f'<div {config.getClass(__name__)} style="background-color: {self.color}">{self.getTitleXML()}{self.getDescriptionString()}</div>'
+        return f'<div {config.getClass(__name__)} style="background-color: {self.color}">{self.getTitleXML()}{self.getDescriptionHTML()}</div>'
 
 
     def toCSV(self):

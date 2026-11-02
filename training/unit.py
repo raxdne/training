@@ -302,9 +302,9 @@ class Unit(TItem):
         
         if o is None or not o:
             return False
-        elif type(o) is str:
+        elif isinstance(o,str):
             return self.parse(o.split(';'))
-        elif type(o) is list:
+        elif isinstance(o,list):
             if len(o) == 1:
                 # type only
                 self.set(type=o[0])
