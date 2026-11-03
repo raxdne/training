@@ -37,11 +37,11 @@ class Duration(timedelta):
                 pass
             elif isinstance(o,timedelta):
                 intMin = round(o.total_seconds() / 60.0)
-            elif type(o) is float:
+            elif isinstance(o,float):
                 intMin = round(o)
-            elif type(o) is int:
+            elif isinstance(o,int):
                 intMin = o
-            elif type(o) is str:
+            elif isinstance(o,str):
                 entry = o.split(':')
                 if len(entry) == 1:
                     # nothing to split

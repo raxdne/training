@@ -145,7 +145,7 @@ class Bunch(TContainer):
         r = self.dup()
         if f > 0.01 and abs(f - 1.0) > 0.01:
             for i in range(len(r.child)):
-                if type(r.child[i][1]) is Unit or type(r.child[i][1]) is ExerciseSet or type(r.child[i][1]) is Combination:
+                if isinstance(r.child[i][1],Unit) or isinstance(r.child[i][1],ExerciseSet) or isinstance(r.child[i][1],Combination):
                     r.child[i] = (r.child[i][0], r.child[i][1].scale(f,p))
 
         r.clean()
@@ -239,7 +239,7 @@ class Bunch(TContainer):
 
         """ insert every n-th day m extra days """
 
-        if type(n) is int and n > 0 and len(self.child) > n:
+        if isinstance(n,int) and n > 0 and len(self.child) > n:
             self.length = self.length * (n - 1) * m
 
         return self
@@ -249,7 +249,7 @@ class Bunch(TContainer):
 
         """ append last n days at the end """
 
-        if type(n) is int and n > 0 and self.length >= n:
+        if isinstance(n,int) and n > 0 and self.length >= n:
             self.scale((self.length + n) / self.length)
             self.setLength(self.length + n)
 
@@ -295,7 +295,7 @@ class Bunch(TContainer):
 
         """  """
 
-        assert type(d) is date
+        assert isinstance(d,date)
 
         if self.dateBegin < d and d <= self.dateEnd:
             for i in range(len(self.child)):
@@ -324,7 +324,7 @@ class Bunch(TContainer):
 
         """  """
 
-        assert type(d) is date
+        assert isinstance(d,date)
 
         if self.dateBegin <= d and d < self.dateEnd:
             f = (d - self.dateBegin).days / self.length
@@ -595,18 +595,13 @@ class Bunch(TContainer):
 
         """  """
 
-        return self
-
-
-    def toVCalendar(self):
-
-        """  """
-
-        cal = Calendar()
-        cal.add('prodid', '-//{title}//  //'.format(title=self.title))
-        cal.add('version', '2.0')
-        #self.to_ical(cal)
-        return cal.to_ical()
+        if isinstance(self.dateBegin,date):
+            event = Event()
+            event.add('summary', f'Bunch: {self.title}')
+            event.add('dtstart', self.dateBegin)
+            event.add('dtend', self.dateEnd + timedelta(days=1))
+            event.add('dtstamp', datetime.now().astimezone(None))
+            cal.add_component(event)
 
 
 if __name__ == '__main__':

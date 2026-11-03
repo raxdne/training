@@ -51,7 +51,7 @@ class Combination(TItem):
         self.logicAnd = f
 
         for o in listArg:
-            if o is None or (type(o) != Unit and type(o) != ExerciseSet and type(o) != Pause and type(o) != Note and type(o) != Combination):
+            if o is None or (not isinstance(o,Unit) and not isinstance(o,ExerciseSet) and not isinstance(o,Pause) and not isinstance(o,Note) and not isinstance(o,Combination)):
                 print('error: ' + str(o), file=sys.stderr)
             else:
                 self.child.append(o.dup())
@@ -111,12 +111,12 @@ class Combination(TItem):
         """  """
 
         # common date
-        strDate = ''
+        #strDate = ''
 
         strResult = ''
 
         for i in range(len(self.child)):
-            if type(self.child[i]) is Note:
+            if isinstance(self.child[i],Note):
                 pass
             else:
                 if i < 1:
@@ -129,8 +129,8 @@ class Combination(TItem):
                     strResult += ' | '
                 strResult += self.child[i].toStringShort()
 
-                if not strDate and type(self.child[i]) is Unit and self.child[i].dt is not None:
-                    strDate = self.child[i].dt.strftime("%Y-%m-%d ")
+                #if not strDate and isinstance(self.child[i],Unit) and self.child[i].dt is not None:
+                #    strDate = self.child[i].dt.strftime("%Y-%m-%d ")
 
         return f'({strResult} {self.title} {self.getDescriptionString()})'
 
@@ -171,7 +171,7 @@ class Combination(TItem):
 
         """  """
         
-        if type(o) is list:
+        if isinstance(o,list):
             for e in o:
                 self.child.append(e)
         else:
@@ -245,7 +245,7 @@ class Combination(TItem):
         r = self.dup()
         if f > 0.01 and abs(f - 1.0) > 0.01:
             for i in range(len(r.child)):
-                if type(r.child[i]) is Unit or type(r.child[i]) is ExerciseSet or type(r.child[i]) is Combination:
+                if isinstance(r.child[i],Unit) or isinstance(r.child[i],ExerciseSet) or isinstance(r.child[i],Combination):
                     r.child[i] = r.child[i].scale(f,p)
 
         return r
@@ -446,65 +446,58 @@ class Combination(TItem):
     def to_ical(self,cal):
 
         """  """
-        
+
         if len(self.child) > 1:
-            event = Event()
-            event.add('dtstamp', datetime.now().astimezone(None))
-            if self.logicAnd:
-                m = self.child[0]
-                event.add('summary', f'Combination: {self.toStringShort()}')
-                if m.dt is None and m.tPlan is not None:
-                    # no day defined
-                    dt = datetime.combine(date.today(), m.tPlan)
-                    event.add('dtstart', dt)
-                    event.add('dtend', dt + self.getDuration())
-                elif m.dt is None:
-                    # no day defined
-                    pass
-                elif type(m.tPlan) is datetime.time:
-                    # day defined
-                    dt = datetime.combine(m.dt, m.tPlan)
-                    event.add('dtstart', dt)
-                    event.add('dtend', dt + self.getDuration())
-                elif m.dt.time() == time(0) or self.getDuration() is None:
-                    # no time defined
-                    event.add('dtstart', m.dt.date())
-                    event.add('dtend', m.dt.date() + timedelta(days=1))
-                else:
-                    event.add('dtstart', m.dt)
-                    event.add('dtend', m.dt + self.getDuration())
-
-                cal.add_component(event)
-
-            else:
-                m = self.getRepresentativeAlternative()
-
-                if m is not None and not (m.dt is None and m.tPlan is None) and cal is not None and event is not None:
-                    event.add('summary', f'Alternatives: {self.toStringShort()}')
+            if isinstance(self.dt,date):
+                event = Event()
+                event.add('dtstamp', datetime.now().astimezone(None))
+                if self.logicAnd:
+                    m = self.child[0]
+                    event.add('summary', f'Combination: {self.toStringShort()}')
+                    
                     if m.dt is None and m.tPlan is not None:
                         # no day defined
                         dt = datetime.combine(date.today(), m.tPlan)
                         event.add('dtstart', dt)
-                        event.add('dtend', dt + m.duration)
-                    elif m.tPlan is not None:
+                        event.add('dtend', dt + self.getDuration())
+                    elif m.dt is None:
+                        # no day defined
+                        pass
+                    elif isinstance(m.tPlan,datetime.time):
                         # day defined
                         dt = datetime.combine(m.dt, m.tPlan)
                         event.add('dtstart', dt)
-                        event.add('dtend', dt + m.duration)
-                    elif m.dt.time() == time(0) or m.duration is None:
+                        event.add('dtend', dt + self.getDuration())
+                    elif m.dt.time() == time(0) or self.getDuration() is None:
                         # no time defined
                         event.add('dtstart', m.dt.date())
                         event.add('dtend', m.dt.date() + timedelta(days=1))
                     else:
                         event.add('dtstart', m.dt)
-                        event.add('dtend', m.dt + m.duration)
+                        event.add('dtend', m.dt + self.getDuration())
 
                     cal.add_component(event)
+
                 else:
-                    print('error: ' + 'not defined', file=sys.stderr)
-        elif self.child:
-            # only a single child
-            self.child[0].to_ical(cal)
+                    m = self.getRepresentativeAlternative()
+                    if m is not None and isinstance(m.dt,date) and isinstance(m.tPlan,time):
+                        event.add('summary', f'Alternatives: {self.toStringShort()}')
+                        if isinstance(m.tPlan,time):
+                            # day defined
+                            dt = datetime.combine(m.dt, m.tPlan)
+                            event.add('dtstart', dt)
+                            event.add('dtend', dt + m.duration)
+                        elif m.dt.time() == time(0) or m.duration is None:
+                            # no time defined
+                            event.add('dtstart', m.dt.date())
+                            event.add('dtend', m.dt.date() + timedelta(days=1))
+                        else:
+                            event.add('dtstart', m.dt)
+                            event.add('dtend', m.dt + m.duration)
+
+                        cal.add_component(event)
+                    else:
+                        print('error: ' + 'not defined', file=sys.stderr)
 
 
 if __name__ == '__main__':

@@ -131,9 +131,9 @@ class Period(TContainer):
 
         """ return item of index in period """
 
-        if type(index) is int:
+        if isinstance(index,int):
             return self.child[index]
-        elif type(index) is list:
+        elif isinstance(index,list):
             if len(index) == 1:
                 return self.child[index[0]]
             elif len(index) > 1:
@@ -226,7 +226,7 @@ class Period(TContainer):
 
         """ append last n days at the end """
 
-        if type(n) is int and n > 0 and self.length >= n:
+        if isinstance(n,int) and n > 0 and self.length >= n:
             self.scale((self.length + n) / self.length)
             self.setLength(self.length + n)
 
@@ -253,7 +253,7 @@ class Period(TContainer):
 
         objResult = self
 
-        if type(o) is list:
+        if isinstance(o,list):
             if 'date' in kwargs:
                 for a in o:
                     objResult = self.insert(a,**kwargs)
@@ -472,7 +472,7 @@ class Period(TContainer):
 
         """  """
 
-        assert type(d) is date
+        assert isinstance(d,date)
 
         if self.dateBegin < d and d <= self.dateEnd:
             for i in range(len(self.child)):
@@ -501,7 +501,7 @@ class Period(TContainer):
 
         """  """
 
-        assert type(d) is date
+        assert isinstance(d,date)
 
         if self.dateBegin <= d and d < self.dateEnd:
             for i in range(len(self.child)):
@@ -525,7 +525,7 @@ class Period(TContainer):
 
         """  """
 
-        if type(o) is list:
+        if isinstance(o,list):
             self.tag.extend(o)
         elif isinstance(o,Phase):
             self.tag.append(o)
@@ -558,7 +558,7 @@ class Period(TContainer):
             strResult += ' style="background-color: {}"'.format(self.color)
 
         strResult += '><div class="header" ondblclick="removeDetails(this);" title="Double Click to hide the details">' + self.getTitleXML()
-        if self.dateBegin is not None and self.dateEnd is not None:
+        if isinstance(self.dateBegin,date) and isinstance(self.dateEnd,date):
             strResult += self.getDateString()
         strResult += '</div>\n'
 
@@ -602,7 +602,7 @@ class Period(TContainer):
         """  """
 
         strResult = ""
-        if self.dateBegin is not None:
+        if isinstance(self.dateBegin,date):
             strResult += self.dateBegin.strftime("%Y-%m-%d")
         strResult += ';;;;Period "{}" {}\n\n'.format(self.title, self.getDateString())
 
@@ -869,48 +869,33 @@ class Period(TContainer):
 
         """  """
 
-        if not self.child:
-            event = Event()
-            event.add('summary', 'Period: {}'.format(self.title))
-            event.add('dtstart', self.dateBegin)
-            event.add('dtend', self.dateEnd + timedelta(days=1))
-            event.add('dtstamp', datetime.now().astimezone(None))
-            cal.add_component(event)
-
-        else:
-            fOutput = False
-            for c in self.child:
-                c.to_ical(cal)
-                if isinstance(c,Cycle):
-                    # output only, if there is a Cycle child involved
-                    fOutput = True
-
-            if fOutput and self.dateBegin is not None and hasattr(self,'title'):
+        if len(self.child) > 0:
+            if isinstance(self.dateBegin,date):
                 event = Event()
-                event.add('summary', 'Begin Period: ' + self.title)
+                event.add('summary', f'Begin Period: {self.title}')
                 event.add('dtstart', self.dateBegin)
                 event.add('dtend', self.dateBegin + timedelta(days=1))
                 event.add('dtstamp', datetime.now().astimezone(None))
                 cal.add_component(event)
 
-            if fOutput and self.dateEnd is not None and hasattr(self,'title'):
+            for c in self.child:
+                c.to_ical(cal)
+
+            if isinstance(self.dateEnd,date):
                 event = Event()
-                event.add('summary', 'End Period: ' + self.title)
+                event.add('summary', f'End Period: {self.title}')
                 event.add('dtstart', self.dateEnd)
                 event.add('dtend', self.dateEnd + timedelta(days=1))
                 event.add('dtstamp', datetime.now().astimezone(None))
                 cal.add_component(event)
 
-
-    def toVCalendar(self):
-
-        """  """
-
-        cal = Calendar()
-        cal.add('prodid', '-//{title}//  //'.format(title=self.title))
-        cal.add('version', '2.0')
-        self.to_ical(cal)
-        return cal.to_ical()
+        else:
+            event = Event()
+            event.add('summary', f'Period: {self.title}')
+            event.add('dtstart', self.dateBegin)
+            event.add('dtend', self.dateEnd + timedelta(days=1))
+            event.add('dtstamp', datetime.now().astimezone(None))
+            cal.add_component(event)
 
 
     #

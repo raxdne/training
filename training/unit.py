@@ -460,7 +460,7 @@ class Unit(TItem):
             if self.hasDescription():
                 event.add('summary', self.getDescriptionString())
         else:
-            event.add('summary', "{} {}".format(self.type, str(self._d)))
+            event.add('summary', f'{self.type} {self._d}')
             if self.hasDescription():
                 event.add('description', self.getDescriptionString())
 

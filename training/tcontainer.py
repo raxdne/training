@@ -218,17 +218,17 @@ class TContainer(TCore):
 
         """  """
 
-        if argDateOrYear is None or (type(argDateOrYear) is bool and argDateOrYear is False):
+        if argDateOrYear is None or (isinstance(argDateOrYear,bool) and argDateOrYear is False):
             # delete all dates
             self.dateBegin = None
             self.dateEnd = None
             return self
 
-        if self.dateFixed is not None:
+        if isinstance(self.dateFixed,date):
             # keep fixed date and schedule childs
             self.dateBegin = self.dateFixed
             self.dateEnd = self.dateBegin + timedelta(days=(self.length - 1))
-        elif type(argDateOrYear) is date:
+        elif isinstance(argDateOrYear,date):
             self.dateBegin = argDateOrYear
             self.dateEnd = self.dateBegin + timedelta(days=(self.length - 1))
         else:
@@ -373,7 +373,7 @@ class TContainer(TCore):
 
         strResult = ' '
 
-        if type(self.dateBegin) is date and self.dateBegin is not None and type(self.dateEnd) is date and self.dateEnd is not None:
+        if isinstance(self.dateBegin,date) and isinstance(self.dateBegin,date) and isinstance(self.dateEnd,date) and isinstance(self.dateEnd,date):
             strResult += '(' + str((self.dateEnd - self.dateBegin).days + 1) + ' ' + self.dateBegin.strftime("%Y-%m-%d") + '/' + self.dateEnd.strftime("%Y-%m-%d") + ')'
 
         return strResult
@@ -383,9 +383,9 @@ class TContainer(TCore):
 
         """ return item of index in TContainer """
 
-        if type(index) is int:
+        if isinstance(index,int):
             return self.child[index]
-        elif type(index) is list:
+        elif isinstance(index,list):
             if len(index) == 1:
                 return self.child[index[0]]
             elif len(index) > 1:
@@ -491,13 +491,13 @@ class TContainer(TCore):
 
         """ returns True if dt is between self.dateBegin and self.dateEnd """
 
-        if type(dt) is datetime:
+        if isinstance(dt,datetime):
             return self.isDateInContainer(dt.date())
         
         if not isinstance(dt,date):
             return False
 
-        return (self.dateBegin is not None and self.dateEnd is not None and self.dateBegin <= dt and dt <= self.dateEnd)
+        return (isinstance(self.dateBegin,date) and isinstance(self.dateEnd,date) and self.dateBegin <= dt and dt <= self.dateEnd)
 
 
     @final
@@ -624,7 +624,7 @@ class TContainer(TCore):
         """  """
 
         for i in range(len(self.child)-1,-1,-1):
-            if type(self.child[i]) is TContainer:
+            if isinstance(self.child[i],TContainer):
                 self.child[i].removeCycles()
             elif hasattr(self,'child'):
                 del self.child[i]
@@ -646,9 +646,9 @@ class TContainer(TCore):
 
         """  """
 
-        if type(o) is list:
+        if isinstance(o,list):
             self.tag.extend(o)
-        elif type(o) is Phase:
+        elif isinstance(o,Phase):
             self.tag.append(o)
 
         return self
@@ -662,10 +662,10 @@ class TContainer(TCore):
         strResult = ''
 
         if dt0 is not None and dt1 is None:
-            if type(dt0) is timedelta:
+            if isinstance(dt0,timedelta):
                 #
                 return self.report(date.today() - dt0, date.today())
-            elif type(dt0) is date:
+            elif isinstance(dt0,date):
                 #
                 return self.report(dt0, date.today())
             else:
@@ -836,7 +836,7 @@ class TContainer(TCore):
                 strResult += f'<section {config.getClass(__name__)} id="{str(id(c))}"'
 
                 strResult += '<div class="header">' + c.getTitleXML()
-                if c.dateBegin is not None and c.dateEnd is not None:
+                if isinstance(c.dateBegin,date) and isinstance(c.dateEnd,date):
                     strResult += c.getDateString()
                 strResult += '</div>\n'
 
@@ -894,7 +894,7 @@ class TContainer(TCore):
                 #strResult += '<section class="{}" id="{}">'.format(__name__, str(id(c)))
 
                 strResult += '<div class="header">' + c.getTitleXML()
-                if c.dateBegin is not None and c.dateEnd is not None:
+                if isinstance(c.dateBegin,date) and isinstance(c.dateEnd,date):
                     strResult += c.getDateString()
                 strResult += '</div>\n'
 
@@ -965,7 +965,7 @@ class TContainer(TCore):
         """  """
 
         strResult = ""
-        if self.dateBegin is not None:
+        if isinstance(self.dateBegin,date):
             strResult += self.dateBegin.strftime("%Y-%m-%d")
         strResult += ';;;;TContainer "{}" {}\n\n'.format(self.title, self.getDateString())
 
@@ -1064,7 +1064,7 @@ class TContainer(TCore):
 
         strResult += '<g>'
         for t in self.tag:
-            if type(t) is Phase:
+            if isinstance(t,Phase):
                 y_i = ((t.date - self.dateBegin).days + 1) * config.diagram_bar_height * 2
                 strResult += '<rect id="{}" fill="{}" opacity=".5" stroke="none" stroke-width=".5" x="{}" y="{}" height="{}" width="{}" rx="2">\n'.format(str(id(t)), t.color, 0, y_i + 3, t.duration * config.diagram_bar_height * 2 + 2, config.diagram_width)
                 strResult += f'<title>{t.title} ({t.duration} {t.date.strftime("%Y-%m-%d")} {(t.date + timedelta(days=t.duration - 1)).strftime("%Y-%m-%d")})</title>\n'

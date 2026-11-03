@@ -50,7 +50,7 @@ from suntime import Sun
 print('Module Test: ' + __file__ + '\n')
 
 t = Bunch('Bunch TEST',3*7)
-#t.schedule(2023,12,8)
+t.schedule(2023,12,8)
 
 t.append((12,Unit(';30;BB;01:10:00')))
 t.append((7,Unit(';10;BR;01:00:00')))
@@ -71,5 +71,11 @@ u.setTextOnly(False)
 
 f = open('Output/test_bunch.html','w')
 f.write(u.toHtmlFile())
+f.close()
+
+y = t.toVCalendar()
+
+f = open('plan.ics', 'wb')
+f.write(y)
 f.close()
 

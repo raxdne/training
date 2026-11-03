@@ -218,7 +218,7 @@ class Cycle(TContainer):
 
         """  """
 
-        if type(a) != int:
+        if not isinstance(a,int):
             print('error: shift of a cycle requires an integer value', file=sys.stderr)
         elif b is None:
             # shift
@@ -233,7 +233,7 @@ class Cycle(TContainer):
                     self.child.pop(0)
                 for i in range(0, - a):
                     self.child.append([])
-        elif type(b) != int:
+        elif not isinstance(b,int):
             print('error: shift of a cycle requires an integer value', file=sys.stderr)
         elif a > -1 and b > -1 and a < len(self.child) and b < len(self.child) and a != b:
             self.copy(a,b,f)
@@ -253,17 +253,17 @@ class Cycle(TContainer):
 
             print('error: undefined object ' + str(o), file=sys.stderr)
 
-        elif type(n) is list and n:
+        elif isinstance(n,list):
 
             for i in n:
                 self.insert(i,o,f)
 
-        elif isinstance(o,list) and o:
+        elif isinstance(o,list):
 
             for u in o:
                 self.insert(n,u,f)
 
-        elif type(n) is int and n > -1 and n < j and isinstance(o,TItem):
+        elif isinstance(n,int) and n > -1 and n < j and isinstance(o,TItem):
 
             if f:
                 # overwrite existing
@@ -271,10 +271,10 @@ class Cycle(TContainer):
             else:
                 self.child[n].append(o.dup())
 
-            if self.dateBegin is not None:
+            if isinstance(self.dateBegin,date):
                 self.schedule(self.dateBegin)
 
-        elif type(n) is int and n > -1 and n < j and isinstance(o,Cycle) and len(o.child) > 0:
+        elif isinstance(n,int) and n > -1 and n < j and isinstance(o,Cycle) and len(o.child) > 0:
 
             for i in range(o.getLength()):
                 k = n + i
@@ -306,7 +306,7 @@ class Cycle(TContainer):
 
             print('error: undefined object ' + str(o), file=sys.stderr)
 
-        elif type(o) is list and o:
+        elif isinstance(o,list):
 
             for u in o:
                 self.insert(u,f)
@@ -392,7 +392,7 @@ class Cycle(TContainer):
 
         """ insert every n-th day m extra days """
 
-        if type(n) is int and n > 0 and len(self.child) > n:
+        if isinstance(n,int) and n > 0 and len(self.child) > n:
 
             d = []
             for i in range(len(self.child)):
@@ -410,7 +410,7 @@ class Cycle(TContainer):
 
         """ append last n days at the end """
 
-        if type(n) is int and n > 0 and len(self.child) >= n:
+        if isinstance(n,int) and n > 0 and len(self.child) >= n:
             self.child.extend(copy.deepcopy(self.child[-n:]))
 
         return self
@@ -420,7 +420,7 @@ class Cycle(TContainer):
 
         """  """
 
-        assert type(d) is date
+        assert isinstance(d,date)
 
         if self.dateBegin < d and d <= self.dateEnd:
             delta = (d - self.dateBegin).days
@@ -436,7 +436,7 @@ class Cycle(TContainer):
 
         """  """
 
-        assert type(d) is date
+        assert isinstance(d,date)
 
         if self.dateBegin <= d and d < self.dateEnd:
             delta = (d - self.dateBegin).days
@@ -452,7 +452,7 @@ class Cycle(TContainer):
 
         """  """
 
-        if not self.fPlan and self.dateBegin is not None and date.today() >= self.dateBegin and self.dateEnd is not None and date.today() <= self.dateEnd:
+        if not self.fPlan and isinstance(self.dateBegin,date) and date.today() >= self.dateBegin and isinstance(self.dateEnd,date) and date.today() <= self.dateEnd:
             return (date.today() - self.dateBegin).days + 1
         else:
             return (self.dateEnd - self.dateBegin).days + 1
@@ -500,12 +500,12 @@ class Cycle(TContainer):
 
         """ return item of index in cycle """
 
-        if type(index) is int:
+        if isinstance(index,int):
             if index < len(self.child):
                 return self.child[index]
             else:
                 return self.child[-1]
-        elif type(index) is list:
+        elif isinstance(index,list):
             if len(index) == 1:
                 return self.getItem(index[0])
             elif len(index) > 1:
@@ -543,7 +543,7 @@ class Cycle(TContainer):
         if f > 0.01 and abs(f - 1.0) > 0.01:
             for j in range(len(r.child)):
                 for i in range(len(r.child[j])):
-                    if type(r.child[j][i]) is Unit or type(r.child[j][i]) is ExerciseSet or type(r.child[j][i]) is Combination:
+                    if isinstance(r.child[j][i],Unit) or isinstance(r.child[j][i],ExerciseSet) or isinstance(r.child[j][i],Combination):
                         r.child[j][i] = r.child[j][i].scale(f,p)
 
         r.clean()
@@ -555,7 +555,7 @@ class Cycle(TContainer):
 
         """  """
 
-        if self.dateFixed is not None:
+        if isinstance(self.dateFixed,date):
             # keep fixed date
             pass
         #elif self.dateBegin is None or self.dateEnd is None:
@@ -930,7 +930,7 @@ class Cycle(TContainer):
         """  """
 
         event = Event()
-        event.add('summary', 'Cycle: {}'.format(self.title))
+        event.add('summary', f'Cycle: {self.title}')
         event.add('dtstart', self.dateBegin)
         event.add('dtend', self.dateEnd + timedelta(days=1))
         event.add('dtstamp', datetime.now().astimezone(None))
@@ -939,17 +939,6 @@ class Cycle(TContainer):
         for v in self.child:
             for u in v:
                 u.to_ical(cal)
-
-
-    def toVCalendar(self):
-
-        """  """
-
-        cal = Calendar()
-        cal.add('prodid', '-//{title}//  //'.format(title=self.title))
-        cal.add('version', '2.0')
-        self.to_ical(cal)
-        return cal.to_ical()
 
 
 if __name__ == '__main__':

@@ -64,7 +64,7 @@ class Note(TItem):
 
         if self.dt is None:
             strResult = ''
-        elif type(self.dt) is date or self.dt.time() == time(0):
+        elif isinstance(self.dt,date) or self.dt.time() == time(0):
             strResult = self.dt.strftime("%Y-%m-%d")
         else:
             strResult = self.dt.strftime("%Y-%m-%d %H:%M:%S")
@@ -176,12 +176,11 @@ class Note(TItem):
 
         """  """
 
-        if self.dt is not None and type(self.dt) is datetime:
+        if isinstance(self.dt,datetime):
             event = Event()
-
             event.add('summary', self.getDescriptionString())
 
-            if type(self.dt) is datetime:
+            if isinstance(self.dt,datetime):
                 event.add('dtstart', self.dt.date())
                 event.add('dtend', self.dt.date() + timedelta(days=1))
             else:

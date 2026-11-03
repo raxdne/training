@@ -139,7 +139,7 @@ class Pause(TItem):
         
         if o is None or not o:
             return False
-        elif type(o) is str:
+        elif isinstance(o,str):
             self.color = "#ffff00"
             entry = o.split(';')
             #print('Note {}'.format(str(entry)), file=sys.stderr)
@@ -152,7 +152,7 @@ class Pause(TItem):
                 return True
             else:
                 return self.parse(entry)
-        elif type(o) is list and len(o) > 3:
+        elif isinstance(o,list) and len(o) > 3:
             if o[0] and not o[1] and not o[2] and not o[3]:
                 self.setDateStr(o[0])
                 self.appendDescription(o[4:])
@@ -223,6 +223,7 @@ class Pause(TItem):
     def to_ical(self,cal):
 
         """  """
+
 
     def toSqlite(self):
 

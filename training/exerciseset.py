@@ -110,7 +110,7 @@ class ExerciseSet(TItem):
 
         """  """
         
-        if type(o) is list:
+        if isinstance(o,list):
             for i in o:
                 self.img.append(i)
         else:
@@ -189,10 +189,8 @@ class ExerciseSet(TItem):
     def to_ical(self,cal):
 
         """  """
-        
-        pass
-    
-    
+
+
     def toSqlite(self):
 
         """  """
