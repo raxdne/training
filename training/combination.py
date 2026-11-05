@@ -447,57 +447,32 @@ class Combination(TItem):
 
         """  """
 
-        if len(self.child) > 1:
-            if isinstance(self.dt,date):
+        if len(self.child) > 0:
+            if self.logicAnd:
+                m = self.child[0]
+                summary = f'Combination: {self.toStringShort()}'
+            else:
+                m = self.getRepresentativeAlternative()
+                summary = f'Alternatives: {self.toStringShort()}'
+
+            if isinstance(m,TItem) and isinstance(self.dt,datetime):
+                # day defined
                 event = Event()
                 event.add('dtstamp', datetime.now().astimezone(None))
-                if self.logicAnd:
-                    m = self.child[0]
-                    event.add('summary', f'Combination: {self.toStringShort()}')
-                    
-                    if m.dt is None and m.tPlan is not None:
-                        # no day defined
-                        dt = datetime.combine(date.today(), m.tPlan)
-                        event.add('dtstart', dt)
-                        event.add('dtend', dt + self.getDuration())
-                    elif m.dt is None:
-                        # no day defined
-                        pass
-                    elif isinstance(m.tPlan,datetime.time):
-                        # day defined
-                        dt = datetime.combine(m.dt, m.tPlan)
-                        event.add('dtstart', dt)
-                        event.add('dtend', dt + self.getDuration())
-                    elif m.dt.time() == time(0) or self.getDuration() is None:
-                        # no time defined
-                        event.add('dtstart', m.dt.date())
-                        event.add('dtend', m.dt.date() + timedelta(days=1))
-                    else:
-                        event.add('dtstart', m.dt)
-                        event.add('dtend', m.dt + self.getDuration())
-
-                    cal.add_component(event)
-
+                event.add('summary', summary)
+            
+                if self.dt.time() == time(0) or self.getDuration().seconds == 0 or (isinstance(m.dt,datetime) and m.dt.time() == time(0)):
+                    # no time value defined
+                    event.add('dtstart', self.dt.date())
+                    event.add('dtend', self.dt.date() + timedelta(days=1))
                 else:
-                    m = self.getRepresentativeAlternative()
-                    if m is not None and isinstance(m.dt,date) and isinstance(m.tPlan,time):
-                        event.add('summary', f'Alternatives: {self.toStringShort()}')
-                        if isinstance(m.tPlan,time):
-                            # day defined
-                            dt = datetime.combine(m.dt, m.tPlan)
-                            event.add('dtstart', dt)
-                            event.add('dtend', dt + m.duration)
-                        elif m.dt.time() == time(0) or m.duration is None:
-                            # no time defined
-                            event.add('dtstart', m.dt.date())
-                            event.add('dtend', m.dt.date() + timedelta(days=1))
-                        else:
-                            event.add('dtstart', m.dt)
-                            event.add('dtend', m.dt + m.duration)
+                    event.add('dtstart', self.dt)
+                    event.add('dtend', self.dt + self.getDuration())
 
-                        cal.add_component(event)
-                    else:
-                        print('error: ' + 'not defined', file=sys.stderr)
+                cal.add_component(event)
+
+            else:
+                print(f'error: {m} not defined', file=sys.stderr)
 
 
 if __name__ == '__main__':
