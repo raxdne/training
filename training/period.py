@@ -84,6 +84,8 @@ class Period(TContainer):
         for key, value in kwargs.items():
             if key in ['title','color','description']:
                 setattr(self, key, value)
+            else:
+                print(f'error: {key} not defined for {self.__class__.__name__} = {value}', file=sys.stderr)
 
         return self
 
@@ -402,9 +404,13 @@ class Period(TContainer):
 
         if d is not None:
             # date 'd' defines the place
+            if isinstance(c,TItem):
+                c.set(dt=d)
+            else:
+                c.set(dateBegin=d)
+
             l = self.query(type=TContainer, date=d)
             if len(l) > 0:
-                c.set(dateBegin=d)
                 l[-1].overwrite(c)
             else:
                 print(f'error: inserting {type(c)} at date {d}', file=sys.stderr)

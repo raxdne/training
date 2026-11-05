@@ -85,6 +85,8 @@ class Cycle(TContainer):
         for key, value in kwargs.items():
             if key in ['dateBegin','dateEnd','dateFixed','color','description','title']:
                 setattr(self, key, value)
+            else:
+                print(f'error: {key} not defined for {self.__class__.__name__} = {value}', file=sys.stderr)
 
         return self
 

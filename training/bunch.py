@@ -88,6 +88,8 @@ class Bunch(TContainer):
         for key, value in kwargs.items():
             if key in ['dt','color','description']:
                 setattr(self, key, value)
+            else:
+                print(f'error: {key} not defined for {self.__class__.__name__} = {value}', file=sys.stderr)
 
         return self
 

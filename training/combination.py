@@ -85,8 +85,10 @@ class Combination(TItem):
         """ generic setter """
         
         for key, value in kwargs.items():
-            if key in ['dt','color','logicAnd','description','d']:
+            if key in ['dt','color','logicAnd','description','d','title']:
                 setattr(self, key, value)
+            else:
+                print(f'error: {key} not defined for {self.__class__.__name__} = {value}', file=sys.stderr)
 
         return self
 
@@ -449,11 +451,11 @@ class Combination(TItem):
 
         if len(self.child) > 0:
             if self.logicAnd:
+                summary = f'Combination: {self.title}{self.toStringShort()}'
                 m = self.child[0]
-                summary = f'Combination: {self.toStringShort()}'
             else:
+                summary = f'Alternatives: {self.title}{self.toStringShort()}'
                 m = self.getRepresentativeAlternative()
-                summary = f'Alternatives: {self.toStringShort()}'
 
             if isinstance(m,TItem) and isinstance(self.dt,datetime):
                 # day defined
