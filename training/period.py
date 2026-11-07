@@ -82,7 +82,7 @@ class Period(TContainer):
         """ generic setter """
         
         for key, value in kwargs.items():
-            if key in ['title','color','description']:
+            if key in ['title','color','description','dateBegin', 'dateEnd','v_defaults']:
                 setattr(self, key, value)
             else:
                 print(f'error: {key} not defined for {self.__class__.__name__} = {value}', file=sys.stderr)
@@ -99,6 +99,25 @@ class Period(TContainer):
                 c.updateValues(dictArg)
 
         return self
+
+
+    def transform(self,**kwargs):
+        
+        """ returns a Copy object with same properties """
+        
+        if len(self.child) < 1 and False:
+            r = Cycle(self.title,self.getLength())
+        else:
+            r = Period(self.title,self.getLength())
+            for c in self.child:
+                if isinstance(c,TContainer):
+                    r.append(c.transform())
+                else:
+                    r.append(c)
+
+        r.set(dateBegin=self.dateBegin, dateEnd=self.dateEnd, description=self.description, v_defaults=self.v_defaults)
+
+        return r
 
 
     def resetDistances(self):

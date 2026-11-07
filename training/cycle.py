@@ -83,7 +83,7 @@ class Cycle(TContainer):
         """ generic setter """
         
         for key, value in kwargs.items():
-            if key in ['dateBegin','dateEnd','dateFixed','color','description','title']:
+            if key in ['dateBegin','dateEnd','dateFixed','color','description','title','v_defaults']:
                 setattr(self, key, value)
             else:
                 print(f'error: {key} not defined for {self.__class__.__name__} = {value}', file=sys.stderr)
@@ -588,6 +588,17 @@ class Cycle(TContainer):
                         self.data.extend(u.stat(skipType))
 
         return self.data
+
+
+    def transform(self,**kwargs):
+        
+        """ returns a Cycle object with same properties """
+        
+        r = Cycle(self.title,self.getLength())
+        r.set(color=self.color, description=self.description, v_defaults = self.v_defaults)
+        r.schedule(self.dateBegin)
+        
+        return r
 
 
     def toHtmlTable(self):

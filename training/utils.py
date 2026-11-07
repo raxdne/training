@@ -131,7 +131,9 @@ def parseFile(objContainer, listFilename, fUpdater=None):
         for t in a:
             c = objContainer.getContainerByDate(t.dt)
             if c is None:
-                print('error: out of date range ' + str(t), file=sys.stderr)
+                # no child found
+                if objContainer.insertByDate(t) is None:
+                    print('error: out of date range ' + str(t), file=sys.stderr)
             else:
                 c.insertByDate(t)
 

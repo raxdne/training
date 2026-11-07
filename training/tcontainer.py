@@ -337,6 +337,14 @@ class TContainer(TCore):
 
 
     @abstractmethod
+    def transform(self,**kwargs):
+        
+        """ returns an Object with same properties """
+
+        pass
+
+
+    @abstractmethod
     def resetDistances(self):
 
         """  """

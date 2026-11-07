@@ -86,12 +86,23 @@ class Bunch(TContainer):
         """ generic setter """
         
         for key, value in kwargs.items():
-            if key in ['dt','color','description']:
+            if key in ['dt','color','description','dateBegin', 'dateEnd','v_defaults']:
                 setattr(self, key, value)
             else:
                 print(f'error: {key} not defined for {self.__class__.__name__} = {value}', file=sys.stderr)
 
         return self
+
+
+    def transform(self,**kwargs):
+        
+        """ returns a Cycle object with same properties """
+        
+        r = Cycle(self.title,self.getLength())
+        r.set(color=self.color, description=self.description, v_defaults = self.v_defaults)
+        r.schedule(self.dateBegin)
+        
+        return r
 
 
     def resetDistances(self):
