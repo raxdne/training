@@ -118,7 +118,7 @@ f.close()
 #t1.setDate(datetime(2025, 1, 7, 22, 0).astimezone(None),datetime(2025, 1, 7, 8, 11).astimezone(None),datetime(2025, 1, 7, 16, 47).astimezone(None))
 #t1.scale(2.0)
 #print(t1)
-#print(t1.toHtml())
+#print(t1.toHtmlTable())
 #print(t1.toXML())
 
 #print(t.toSVG(0,0))

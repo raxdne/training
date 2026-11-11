@@ -339,6 +339,5 @@ if __name__ == '__main__':
 
     s = Season('Season 2021').schedule(2021,1,4)
     print(s.report())
-    s.setTextOnly(False)
     s.writeFiles('Output','Season2021')
 

@@ -618,10 +618,6 @@ class Period(TContainer):
         return strResult
 
 
-    # define simple Alias
-    toHtml = toHtmlTable
-
-
     def toCSV(self):
 
         """  """
@@ -1098,5 +1094,5 @@ if __name__ == '__main__':
     t.cutAfter(date(2025,4,3))
     t.scale(2.0) # must not raise an error
     print(t)
-    #print(t.toHtml())
+    #print(t.toHtmlTable())
     #print(t.report())

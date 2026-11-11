@@ -679,9 +679,6 @@ class Cycle(TContainer):
 
         return strResult
 
-    # define simple Alias
-    toHtml = toHtmlTable
-
 
     def toCSV(self):
 

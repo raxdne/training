@@ -44,6 +44,7 @@ class TCore(ABC):
         self.title = str(t)
         self._descr = []
         self.color = None
+        self.fText = False
 
 
     def __imul__(self,f):
@@ -340,12 +341,13 @@ class TCore(ABC):
 
         strResult += f'<h1>{self.getTitleXML()}</h1>'
 
-        if not self.fText:
-            strResult += '<div style="text-align: center;margin: 40px;">' + self.toSVGGanttChart() + '</div>\n'
+        if self.fText:
+            if callable(getattr(self, 'toHtmlTableOfContent', None)):
+                strResult += '<pre>' + self.toHtmlTableOfContent() + '</pre>\n'
         else:
-            strResult += '<pre>' + self.toHtmlTableOfContent() + '</pre>\n'
+            strResult += '<div style="text-align: center;margin: 40px;">' + self.toSVGGanttChart() + '</div>\n'
 
-        strResult += self.toHtml()
+        strResult += self.toHtmlTable()
 
         if not self.fText:
             strResult += f'<section {config.getClass(__name__)}>'

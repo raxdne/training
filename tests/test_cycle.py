@@ -101,7 +101,6 @@ with t as days:
 #print(t.toXML())
 
 #print(t.report(date(2023,1,10),date(2023,1,10) + timedelta(days=7)))
-t.setTextOnly(False)
 
 f = open('Output/test_cycle.html','w')
 f.write(t.toHtmlFile())

@@ -63,9 +63,7 @@ class TContainer(TCore):
         self.dateFixed = None
 
         self.setPlan()
-        self.setTextOnly()
         self.setPlot()
-        #self.setTextOnly(False)
         self.setVDefaults()
         self.setSkipPattern()
 
@@ -307,15 +305,6 @@ class TContainer(TCore):
         """  """
 
         return self.fPlan
-
-
-    def setTextOnly(self,fText=True):
-
-        """  """
-
-        self.fText = fText
-        
-        return self
 
 
     def setVDefaults(self,dictArg=None):

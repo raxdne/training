@@ -162,5 +162,4 @@ if __name__ == '__main__':
 
     s = Season('Season Triathlon Basics').schedule(date.today().year,3,1)
     print(s.report())
-    s.setTextOnly(False)
     s.writeFiles('Output','Triathlon')

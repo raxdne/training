@@ -67,7 +67,6 @@ u.schedule(2023,12,8)
 u.setPlot()
 
 print(u)
-u.setTextOnly(False)
 
 f = open('Output/test_bunch.html','w')
 f.write(u.toHtmlFile())

@@ -75,7 +75,6 @@ s = t.query(type=Cycle,date=datetime(2025,3,22),level=5)
 s = t.getContainerByDate(date(2027,1,8))
 
 #t.schedule(date.today())
-#t.setTextOnly(False)
 #t.setPlot()
 
 #print(t)

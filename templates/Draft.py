@@ -142,6 +142,5 @@ if __name__ == '__main__':
     s = Season('Season Simple').schedule(datetime.today().year,3,1)
     s.updateValues({'Running': 6.0, 'Bicycle': 20.0, 'Swimming': 2.0})
     print(s.report())
-    s.setTextOnly(False)
     s.writeFiles('Output','Draft')
 
