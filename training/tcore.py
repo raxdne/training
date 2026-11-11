@@ -24,6 +24,8 @@ import copy
 from abc import ABC, abstractmethod
 from typing import final
 
+from training import config as config
+
 # https://uibakery.io/regex-library/url-regex-python
 url_pattern = "^https?:\\/\\/(?:www\\.)?[-a-zA-Z0-9@:%._\\+~#=]{1,256}\\.[a-zA-Z0-9()]{1,6}\\b(?:[-a-zA-Z0-9()@:%_\\+.~#?&\\/=]*)$"
 
@@ -313,6 +315,49 @@ class TCore(ABC):
         """  """
 
         return self.title.replace("&", "&amp;").replace("\"", "&quot;").replace("'", "&apos;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+    @final
+    def toHtmlFile(self):
+
+        """ returns html/body + content """
+
+        strResult = '<!doctype html public "-//IETF//DTD HTML 4.0//EN">'
+
+        strResult += "<html>"
+
+        strResult += "<head>"
+
+        strResult += '<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>'
+
+        strResult += f'<title>{self.getTitleXML()}</title>'
+
+        strResult += config.style
+
+        strResult += config.script
+
+        strResult += "</head>\n<body>\n"
+
+        strResult += f'<h1>{self.getTitleXML()}</h1>'
+
+        if not self.fText:
+            strResult += '<div style="text-align: center;margin: 40px;">' + self.toSVGGanttChart() + '</div>\n'
+        else:
+            strResult += '<pre>' + self.toHtmlTableOfContent() + '</pre>\n'
+
+        strResult += self.toHtml()
+
+        if not self.fText:
+            strResult += f'<section {config.getClass(__name__)}>'
+            strResult += '<div class="header">' + self.getTitleXML() + self.getDateString() + '</div>\n'
+            strResult += '<div style="text-align: center;margin: 40px;">' + self.toSVGDiagram() + '</div>\n'
+            strResult += '</section>\n'
+
+        strResult += config.footer
+
+        strResult += "</body>\n</html>"
+
+        return strResult
 
 
 def _getLinks(s):
