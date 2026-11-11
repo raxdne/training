@@ -653,6 +653,8 @@ class Cycle(TContainer):
                 a = False
                 
                 strResult += '<div class="training-date">'
+                if dt_i.date() == date.today():
+                    strResult += '<a name="today"/>'
                 if a:
                     # REQ: make link portable/configurable
                     strResult += '<a href="' + config.getURL(dt_i.strftime("%Y-%m-%d.*fitx")) + '">'

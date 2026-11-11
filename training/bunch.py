@@ -358,11 +358,14 @@ class Bunch(TContainer):
         """  """
 
         strResult = f'<section {config.getClass(__name__)} id="{str(id(self))}"'
-
         if self.color is not None:
             strResult += ' style="background-color: {}"'.format(self.color)
+        strResult += '>\n'
 
-        strResult += '><div class="header" ondblclick="removeDetails(this)">' + self.getTitleXML() + ' ' + self.getDateString() + '</div>\n'
+        if self.dateBegin <= date.today() and date.today() <= self.dateEnd:
+            strResult += '<a name="today"/>\n'
+
+        strResult += '<div class="header" ondblclick="removeDetails(this)">' + self.getTitleXML() + ' ' + self.getDateString() + '</div>\n'
 
         strResult += self.getDescriptionHTML()
 
@@ -398,10 +401,15 @@ class Bunch(TContainer):
 
             # REQ: items of n days _planned_ as building blocks (first day of Cycle), if self.fPlan ??
 
+            d = (self.dateEnd - self.dateBegin).days + 1
+            
             for v in self.child: # TODO:
+                q = round(v[0] / d * 7.0, 1)
                 strResult += '<tr>'
-                strResult += f'<td>{v[0]} x </td>'
-                strResult += '<td>' + v[1].toHtmlTable() + '</td>'
+                strResult += f'<td>{v[0]} x'
+                if q > 1.0:
+                    strResult += f'<br/>(≌ {q}/week)'
+                strResult += '</td><td>' + v[1].toHtmlTable() + '</td>'
                 strResult += '</tr>'
 
             strResult += '</tbody></table>'
