@@ -617,6 +617,7 @@ class Cycle(TContainer):
         if self.getNumberOfUnits() > 0:
             strResult += f'<pre {config.getClass(__name__)}>' + self.report() + '</pre>'
             
+        d_today = date.today()
         m = self.getMarkers()
         if len(m) > 0:
             strResult += '<p>Marked Units (Peaks)</p>'
@@ -653,7 +654,7 @@ class Cycle(TContainer):
                 a = False
                 
                 strResult += '<div class="training-date">'
-                if dt_i.date() == date.today():
+                if dt_i.date() == d_today:
                     strResult += '<a name="today"/>'
                 if a:
                     # REQ: make link portable/configurable
