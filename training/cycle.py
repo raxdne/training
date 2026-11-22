@@ -643,7 +643,10 @@ class Cycle(TContainer):
             strResult += '<tbody>'
             dt_i = datetime.combine(self.dateBegin,time(0)).astimezone(None)
             for v in self.child:
-                strResult += '<tr>'
+                if dt_i.date() == d_today:
+                    strResult += '<tr id="today">'
+                else:
+                    strResult += '<tr>'
 
                 strResult += '<td'
                 if dt_i.weekday() == 5 or dt_i.weekday() == 6:
@@ -654,8 +657,6 @@ class Cycle(TContainer):
                 a = False
                 
                 strResult += '<div class="training-date">'
-                if dt_i.date() == d_today:
-                    strResult += '<a name="today"/>'
                 if a:
                     # REQ: make link portable/configurable
                     strResult += '<a href="' + config.getURL(dt_i.strftime("%Y-%m-%d.*fitx")) + '">'

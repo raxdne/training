@@ -362,10 +362,10 @@ class Bunch(TContainer):
             strResult += ' style="background-color: {}"'.format(self.color)
         strResult += '>\n'
 
+        strResult += '<div class="header" ondblclick="removeDetails(this)"'
         if self.dateBegin <= date.today() and date.today() <= self.dateEnd:
-            strResult += '<a name="today"/>\n'
-
-        strResult += '<div class="header" ondblclick="removeDetails(this)">' + self.getTitleXML() + ' ' + self.getDateString() + '</div>\n'
+            strResult += ' id="today"'
+        strResult += '>' + self.getTitleXML() + ' ' + self.getDateString() + '</div>\n'
 
         strResult += self.getDescriptionHTML()
 
