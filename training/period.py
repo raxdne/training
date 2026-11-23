@@ -49,7 +49,6 @@ from training.note import Note
 from training.unit import Unit
 from training.combination import Combination
 from training.exerciseset import ExerciseSet
-#from training.plot import Plot
 from training.phase import Phase
 from training.cycle import Cycle
 from training.bunch import Bunch
@@ -82,7 +81,7 @@ class Period(TContainer):
         """ generic setter """
         
         for key, value in kwargs.items():
-            if key in ['title','color','description','dateBegin', 'dateEnd','v_defaults']:
+            if key in ['title','color','description','dateBegin', 'dateEnd','v_defaults','hist', 'time', 'accu']:
                 setattr(self, key, value)
             else:
                 print(f'error: {key} not defined for {self.__class__.__name__} = {value}', file=sys.stderr)
@@ -460,7 +459,7 @@ class Period(TContainer):
             if isinstance(self.child[i],TContainer):
                 del self.child[i]
 
-        self.data = []
+        self.clean()
 
         return self
 
@@ -475,7 +474,7 @@ class Period(TContainer):
             elif isinstance(self.child[i],Cycle):
                 del self.child[i]
 
-        self.data = []
+        self.clean()
 
         return self
 
@@ -600,15 +599,17 @@ class Period(TContainer):
                 strResult += f'<li>{c}</li>'
             strResult += '</ol>'
 
-        if self.fPlot:
-            strResult += '<div style="text-align: center;margin: 0px;">'
-            #strResult += self.plotAccumulationDuration()
+        strResult += '<div style="text-align: center;margin: 0px;">'
+        if self.accu:
+            strResult += self.plotAccumulationDuration()
             #strResult += self.plotAccumulation()
-            #strResult += self.plotHist()
-            #strResult += self.plotTimeDist()
-            strResult += self.toSVGGanttChart()
-            #strResult += self.toSVGDiagram()
-            strResult += '</div>'
+        if self.hist:
+            strResult += self.plotHist()
+        if self.time:
+            strResult += self.plotTimeDist()
+            
+        #strResult += self.toSVGGanttChart()
+        strResult += '</div>'
 
         for c in self.child:
             strResult += c.toHtmlTable() + '\n'
@@ -1094,5 +1095,5 @@ if __name__ == '__main__':
     t.cutAfter(date(2025,4,3))
     t.scale(2.0) # must not raise an error
     print(t)
-    #print(t.toHtmlTable())
+    print(t.toHtmlTable())
     #print(t.report())

@@ -86,7 +86,7 @@ class Bunch(TContainer):
         """ generic setter """
         
         for key, value in kwargs.items():
-            if key in ['dt','color','description','dateBegin', 'dateEnd','v_defaults']:
+            if key in ['dt','color','description','dateBegin', 'dateEnd','v_defaults','hist', 'time', 'accu']:
                 setattr(self, key, value)
             else:
                 print(f'error: {key} not defined for {self.__class__.__name__} = {value}', file=sys.stderr)
@@ -380,39 +380,36 @@ class Bunch(TContainer):
                 strResult += f'<li>{u}</li>'
             strResult += '</ol>'
 
-        if False and self.fPlot:
-            strResult += '<div style="text-align: center;margin: 0px;">'
-            #strResult += self.plotAccumulationDuration()
-            #strResult += self.plotAccumulation()
-            #strResult += self.plotHist()
-            #strResult += self.plotTimeDist()
-            #strResult += self.toSVGGanttChart()
-            strResult += '</div>'
-            strResult += self.toSVGDiagram()
-        else:
-            strResult += '<table>\n'
+        strResult += '<div style="text-align: center;margin: 0px;">'
+        if self.hist:
+            strResult += self.plotHist()
+        if self.time:
+            strResult += self.plotTimeDist()
+        strResult += '</div>'
 
-            strResult += '<colgroup><col span="1" style="width: 10%;"><col span="1" style="width: 90%;"></colgroup>\n'
+        strResult += '<table>\n'
 
-            strResult += '<tbody>'
-            dt_i = datetime.combine(self.dateBegin,time(0)).astimezone(None)
+        strResult += '<colgroup><col span="1" style="width: 10%;"><col span="1" style="width: 90%;"></colgroup>\n'
 
-            # REQ: compact layout to _display_ all items of n days (blocks?) in one table row, if self.fPlan
+        strResult += '<tbody>'
+        dt_i = datetime.combine(self.dateBegin,time(0)).astimezone(None)
 
-            # REQ: items of n days _planned_ as building blocks (first day of Cycle), if self.fPlan ??
+        # REQ: compact layout to _display_ all items of n days (blocks?) in one table row, if self.fPlan
 
-            d = (self.dateEnd - self.dateBegin).days + 1
-            
-            for v in self.child: # TODO:
-                q = round(v[0] / d * 7.0, 1)
-                strResult += '<tr>'
-                strResult += f'<td>{v[0]} x'
-                if q > 1.0:
-                    strResult += f'<br/>(≌ {q}/week)'
-                strResult += '</td><td>' + v[1].toHtmlTable() + '</td>'
-                strResult += '</tr>'
+        # REQ: items of n days _planned_ as building blocks (first day of Cycle), if self.fPlan ??
 
-            strResult += '</tbody></table>'
+        d = (self.dateEnd - self.dateBegin).days + 1
+        
+        for v in self.child: # TODO:
+            q = round(v[0] / d * 7.0, 1)
+            strResult += '<tr>'
+            strResult += f'<td>{v[0]} x'
+            if q > 1.0:
+                strResult += f'<br/>(≌ {q}/week)'
+            strResult += '</td><td>' + v[1].toHtmlTable() + '</td>'
+            strResult += '</tr>'
+
+        strResult += '</tbody></table>'
 
         strResult += '</section>'
 

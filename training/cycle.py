@@ -46,7 +46,6 @@ from training.unit import Unit
 from training.pause import Pause
 from training.combination import Combination
 from training.exerciseset import ExerciseSet
-from training.plot import Plot
 
 #
 #
@@ -83,7 +82,7 @@ class Cycle(TContainer):
         """ generic setter """
         
         for key, value in kwargs.items():
-            if key in ['dateBegin','dateEnd','dateFixed','color','description','title','v_defaults']:
+            if key in ['dateBegin','dateEnd','dateFixed','color','description','title','v_defaults','hist', 'time', 'accu']:
                 setattr(self, key, value)
             else:
                 print(f'error: {key} not defined for {self.__class__.__name__} = {value}', file=sys.stderr)
@@ -626,56 +625,56 @@ class Cycle(TContainer):
                 strResult += f'<li>{u}</li>'
             strResult += '</ol>'
 
-        if False and self.fPlot:
-            strResult += '<div style="text-align: center;margin: 0px;">'
-            #strResult += self.plotAccumulationDuration()
+        strResult += '<div style="text-align: center;margin: 0px;">'
+        if self.accu:
+            strResult += self.plotAccumulationDuration()
             #strResult += self.plotAccumulation()
-            #strResult += self.plotHist()
-            #strResult += self.plotTimeDist()
-            #strResult += self.toSVGGanttChart()
+        if self.hist:
+            strResult += self.plotHist()
+        if self.time:
+            strResult += self.plotTimeDist()
+        strResult += '</div>'
+
+        strResult += '<table>\n'
+
+        strResult += '<colgroup><col span="1" style="width: 10%;"><col span="1" style="width: 90%;"></colgroup>\n'
+
+        strResult += '<tbody>'
+        dt_i = datetime.combine(self.dateBegin,time(0)).astimezone(None)
+        for v in self.child:
+            if dt_i.date() == d_today:
+                strResult += '<tr id="today">'
+            else:
+                strResult += '<tr>'
+
+            strResult += '<td'
+            if dt_i.weekday() == 5 or dt_i.weekday() == 6:
+                strResult += ' class="we"'
+            strResult += '>'
+
+            #a = (not self.fPlan and len([u for u in v if isinstance(u,Unit)]) > 0)
+            a = False
+            
+            strResult += '<div class="training-date">'
+            if a:
+                # REQ: make link portable/configurable
+                strResult += '<a href="' + config.getURL(dt_i.strftime("%Y-%m-%d.*fitx")) + '">'
+            strResult += dt_i.strftime("%Y-%m-%d %a (%j)")
+            if a:
+                strResult += '</a>'
             strResult += '</div>'
-            strResult += self.toSVGDiagram()
-        else:
-            strResult += '<table>\n'
 
-            strResult += '<colgroup><col span="1" style="width: 10%;"><col span="1" style="width: 90%;"></colgroup>\n'
+            strResult += '</td>'
 
-            strResult += '<tbody>'
-            dt_i = datetime.combine(self.dateBegin,time(0)).astimezone(None)
-            for v in self.child:
-                if dt_i.date() == d_today:
-                    strResult += '<tr id="today">'
-                else:
-                    strResult += '<tr>'
+            strResult += '<td>'
+            if v:
+                for u in v:
+                    strResult += u.toHtmlTable()
+            strResult += '</td>'
+            strResult += '</tr>'
+            dt_i += timedelta(days=1)
 
-                strResult += '<td'
-                if dt_i.weekday() == 5 or dt_i.weekday() == 6:
-                    strResult += ' class="we"'
-                strResult += '>'
-
-                #a = (not self.fPlan and len([u for u in v if isinstance(u,Unit)]) > 0)
-                a = False
-                
-                strResult += '<div class="training-date">'
-                if a:
-                    # REQ: make link portable/configurable
-                    strResult += '<a href="' + config.getURL(dt_i.strftime("%Y-%m-%d.*fitx")) + '">'
-                strResult += dt_i.strftime("%Y-%m-%d %a (%j)")
-                if a:
-                    strResult += '</a>'
-                strResult += '</div>'
-
-                strResult += '</td>'
-
-                strResult += '<td>'
-                if v:
-                    for u in v:
-                        strResult += u.toHtmlTable()
-                strResult += '</td>'
-                strResult += '</tr>'
-                dt_i += timedelta(days=1)
-
-            strResult += '</tbody></table>'
+        strResult += '</tbody></table>'
 
         strResult += '</section>'
 
