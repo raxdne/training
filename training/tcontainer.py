@@ -753,10 +753,11 @@ class TContainer(TCore):
             #    plt.text(x=v,y=5,s=v)
 
             plt.legend()
+            plt.margins(0)
 
             if fileNameOut is None:
                 f = io.StringIO()
-                plt.savefig(f, format = "svg")
+                plt.savefig(f, bbox_inches='tight', format = "svg")
                 plt.close()
                 self.strPlotHist = f.getvalue()
                 f.close()
@@ -860,12 +861,13 @@ class TContainer(TCore):
                         ax.plot(x, y_f, label="t({},s) = {:.1f} * s + {:.1f}".format(k,z[0],z[1]))
 
             ax.legend()
+            ax.margins(0)
 
             #plt.show()
 
             if fileNameOut is None:
                 f = io.StringIO()
-                plt.savefig(f, format = "svg")
+                plt.savefig(f, bbox_inches='tight', format = "svg")
                 plt.close()
                 self.strPlotTimeDist = f.getvalue()
                 f.close()
@@ -955,10 +957,11 @@ class TContainer(TCore):
                 plt.axvline(x=x_nt, color='#ff0000', linewidth=0.5)
 
             plt.legend()
+            plt.margins(0)
 
             if fileNameOut is None:
                 f = io.StringIO()
-                plt.savefig(f, format = "svg")
+                plt.savefig(f, bbox_inches='tight', format = "svg")
                 plt.close()
                 self.strPlotAccumulation = f.getvalue()
                 f.close()
@@ -1046,10 +1049,11 @@ class TContainer(TCore):
                 plt.axvline(x=x_nt, color='#ff0000', linewidth=0.5)
 
             plt.legend()
+            plt.margins(0)
 
             if fileNameOut is None:
                 f = io.StringIO()
-                plt.savefig(f, format = "svg")
+                plt.savefig(f, bbox_inches='tight', format = "svg")
                 plt.close()
                 self.strPlotAccumulationDuration = f.getvalue()
                 f.close()
