@@ -49,7 +49,6 @@ from training.pause import Pause
 from training.combination import Combination
 from training.exerciseset import ExerciseSet
 from training.cycle import Cycle
-#from training.plot import Plot
 
 #
 #
@@ -380,12 +379,13 @@ class Bunch(TContainer):
                 strResult += f'<li>{u}</li>'
             strResult += '</ol>'
 
-        strResult += '<div style="text-align: center;margin: 0px;">'
-        if self.hist:
-            strResult += self.plotHist()
-        if self.time:
-            strResult += self.plotTimeDist()
-        strResult += '</div>'
+        if len(self.child) > 1:
+            strResult += '<div style="text-align: center;margin: 0px;">'
+            if self.hist:
+                strResult += self.plotHist()
+            if self.time:
+                strResult += self.plotTimeDist()
+            strResult += '</div>'
 
         strResult += '<table>\n'
 

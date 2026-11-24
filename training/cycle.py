@@ -625,15 +625,16 @@ class Cycle(TContainer):
                 strResult += f'<li>{u}</li>'
             strResult += '</ol>'
 
-        strResult += '<div style="text-align: center;margin: 0px;">'
-        if self.accu:
-            strResult += self.plotAccumulationDuration()
-            #strResult += self.plotAccumulation()
-        if self.hist:
-            strResult += self.plotHist()
-        if self.time:
-            strResult += self.plotTimeDist()
-        strResult += '</div>'
+        if len(self.child) > 1:
+            strResult += '<div style="text-align: center;margin: 0px;">'
+            if self.accu:
+                strResult += self.plotAccumulationDuration()
+                #strResult += self.plotAccumulation()
+            if self.hist:
+                strResult += self.plotHist()
+            if self.time:
+                strResult += self.plotTimeDist()
+            strResult += '</div>'
 
         strResult += '<table>\n'
 

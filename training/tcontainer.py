@@ -274,21 +274,6 @@ class TContainer(TCore):
         return self
         
 
-    def setPlot(self,fPlot=False):
-
-        """  """
-
-        for c in self.child:
-            try:
-                c.setPlot(fPlot)
-            except:
-                pass
-
-        self.fPlot = fPlot
-        
-        return self
-
-
     def setPlan(self,fPlan=True):
 
         """  """
@@ -1143,10 +1128,10 @@ class TContainer(TCore):
 
                 strResult += '<pre>' + c.report() + '</pre>'
 
-                if c.fPlot and (isinstance(c,TContainer) and c.getNumberOfCycles() > 0):
+                if isinstance(c,TContainer) and c.getNumberOfCycles() > 0:
                     strResult += '<div>'
                     strResult += c.plotAccumulationDuration()
-                    strResult += c.plotAccumulation()
+                    #strResult += c.plotAccumulation()
                     strResult += c.plotHist()
                     strResult += c.plotTimeDist()
                     strResult += c.toSVGGanttChart()

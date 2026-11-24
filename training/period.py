@@ -83,6 +83,9 @@ class Period(TContainer):
         for key, value in kwargs.items():
             if key in ['title','color','description','dateBegin', 'dateEnd','v_defaults','hist', 'time', 'accu']:
                 setattr(self, key, value)
+                for c in self.child:
+                    if isinstance(c,TContainer):
+                        setattr(c, key, value)
             else:
                 print(f'error: {key} not defined for {self.__class__.__name__} = {value}', file=sys.stderr)
 
@@ -599,17 +602,17 @@ class Period(TContainer):
                 strResult += f'<li>{c}</li>'
             strResult += '</ol>'
 
-        strResult += '<div style="text-align: center;margin: 0px;">'
-        if self.accu:
-            strResult += self.plotAccumulationDuration()
-            #strResult += self.plotAccumulation()
-        if self.hist:
-            strResult += self.plotHist()
-        if self.time:
-            strResult += self.plotTimeDist()
-            
-        #strResult += self.toSVGGanttChart()
-        strResult += '</div>'
+        if len(self.child) > 1:
+            strResult += '<div style="text-align: center;margin: 0px;">'
+            if self.accu:
+                strResult += self.plotAccumulationDuration()
+                #strResult += self.plotAccumulation()
+            if self.hist:
+                strResult += self.plotHist()
+            if self.time:
+                strResult += self.plotTimeDist()
+            #strResult += self.toSVGGanttChart()
+            strResult += '</div>'
 
         for c in self.child:
             strResult += c.toHtmlTable() + '\n'
