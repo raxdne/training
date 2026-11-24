@@ -83,9 +83,9 @@ class Period(TContainer):
         for key, value in kwargs.items():
             if key in ['title','color','description','dateBegin', 'dateEnd','v_defaults','hist', 'time', 'accu']:
                 setattr(self, key, value)
-                for c in self.child:
-                    if isinstance(c,TContainer):
-                        setattr(c, key, value)
+                #for c in self.child:
+                #    if isinstance(c,TContainer):
+                #        setattr(c, key, value)
             else:
                 print(f'error: {key} not defined for {self.__class__.__name__} = {value}', file=sys.stderr)
 
