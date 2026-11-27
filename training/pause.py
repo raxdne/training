@@ -189,7 +189,7 @@ class Pause(TItem):
 
     def toSVG(self,x,y):
 
-        """  """
+        """ returns SVG code for Pause 'self' in a vertical Timeline """
 
         strResult = ''
 

@@ -49,6 +49,7 @@ class Combination(TItem):
         
         self.child = []
         self.logicAnd = f
+        self.set(color = "#eeffee", scolor="#aaffaa")
 
         for o in listArg:
             if o is None or (not isinstance(o,Unit) and not isinstance(o,ExerciseSet) and not isinstance(o,Pause) and not isinstance(o,Note) and not isinstance(o,Combination)):
@@ -85,7 +86,7 @@ class Combination(TItem):
         """ generic setter """
         
         for key, value in kwargs.items():
-            if key in ['dt','color','logicAnd','description','d','title']:
+            if key in ['dt','color','scolor','logicAnd','description','d','title']:
                 setattr(self, key, value)
             else:
                 print(f'error: {key} not defined for {self.__class__.__name__} = {value}', file=sys.stderr)
@@ -234,8 +235,19 @@ class Combination(TItem):
             for u in self.child:
                 intResult += u.getDuration(skipType).total_seconds() + 15
         else:
-            # Alternatives
-            intResult = self.getRepresentativeAlternative(skipType).getDuration().total_seconds()
+            # Alternatives, calculate the numeric average
+            i = 0
+            for u in self.child:
+                if isinstance(u,Unit):
+                    if u.type is not None and (skipType is None or not re.match(skipType,u.type)):
+                        # ignoring no types and skip pattern matches
+                        intResult += u.d.total_seconds()
+                        i += 1
+                elif isinstance(u,Combination):
+                    intResult += u.getDuration(skipType).total_seconds()
+                    i += 1
+
+            intResult = round(intResult/i)
 
         return Duration(intResult / 60)
 
@@ -306,7 +318,7 @@ class Combination(TItem):
         elif self.logicAnd:
             strResult += 'Combination: ' + self.getDuration().toString()
         else:
-            strResult += 'Alternatives: max. ' + self.getDuration().toString()
+            strResult += 'Alternatives: ⌀ ' + self.getDuration().toString()
 
         strResult += self.getDescriptionHTML()
 
@@ -390,22 +402,40 @@ class Combination(TItem):
 
     def toSVG(self,x,y):
 
-        """  """
+        """ returns SVG code for Combination 'self' in a vertical Timeline """
 
         strResult = '<g>'
 
         x_i = x
-        if self.logicAnd:
+        if self.logicAnd and not isinstance(self.child[0],ExerciseSet):
             for u in self.child:
-                if isinstance(u,Unit) or isinstance(u,Pause):
+                if isinstance(u,Combination) or isinstance(u,Unit) or isinstance(u,Pause):
                     strResult += u.toSVG(x_i,y)
                     x_i += u.getDuration().total_seconds() / 3600 * 25 * config.diagram_scale_dist
         else:
-            m = self.getRepresentativeAlternative()
-            if m is not None:
-                strResult += m.toSVG(x_i,y)
-                x_i += m.getDuration().total_seconds() / 3600 * 25 * config.diagram_scale_dist
-             
+            s = self.getDuration().total_seconds()
+            if s < 60:
+                strResult += '<text x="{}" y="{}">{}<title>{}</title></text>\n'.format(x + config.diagram_bar_height / 2, y + config.diagram_bar_height, self.getDescriptionSVG(), str(self))
+            else:
+                strResult += '<rect fill="{}"'.format(self.color)
+
+                bar_width = s / 3600 * 25 * config.diagram_scale_dist
+
+                if self.isMarked():
+                    strResult += ' stroke="red" stroke-width="1"'
+                else:
+                    strResult += ' stroke="black" stroke-width=".5"'
+
+                strResult += ' height="{}" width="{:.0f}" x="{}" y="{}"'.format(config.diagram_bar_height, bar_width, x, y)
+                strResult += '>'
+
+                strResult += '<title>{} {}</title>'.format(self.toStringShort(), self.getDescriptionString())
+
+                strResult += '</rect>\n'
+
+                if self.isMarked():
+                    strResult += '<text x="{}" y="{}">{}<title>{}</title></text>\n'.format(x + config.diagram_bar_height / 2 + bar_width, y + config.diagram_bar_height, self.getDescriptionString(), str(self))
+
         strResult += '</g>'
 
         return strResult

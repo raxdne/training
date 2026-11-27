@@ -64,6 +64,7 @@ class Period(TContainer):
         """  """
 
         super().__init__(t,l)
+        self.set(color = "#c7c7fc", scolor="#4c4cfc")
 
 
     def __str__(self):
@@ -81,7 +82,7 @@ class Period(TContainer):
         """ generic setter """
         
         for key, value in kwargs.items():
-            if key in ['title','color','description','dateBegin', 'dateEnd','v_defaults','hist', 'time', 'accu']:
+            if key in ['title','color','scolor','description','dateBegin', 'dateEnd','v_defaults','hist', 'time', 'accu']:
                 setattr(self, key, value)
                 #for c in self.child:
                 #    if isinstance(c,TContainer):
@@ -579,19 +580,16 @@ class Period(TContainer):
 
         """  """
 
-        strResult = f'<section {config.getClass(__name__)} id="{str(id(self))}"'
+        strResult = f'<section {config.getClass(__name__)} id="{str(id(self))}" style="border: 1px solid {self.scolor}; border-radius: 5px;">'
 
-        if self.color is not None:
-            strResult += ' style="background-color: {}"'.format(self.color)
-
-        strResult += '><div class="header" ondblclick="removeDetails(this);" title="Double Click to hide the details">' + self.getTitleXML()
+        strResult += '<div class="header" ondblclick="removeDetails(this);" title="Double Click to hide the details">' + self.getTitleXML()
         if isinstance(self.dateBegin,date) and isinstance(self.dateEnd,date):
             strResult += self.getDateString()
         strResult += '</div>\n'
 
         strResult += self.getDescriptionHTML()
 
-        if self.getNumberOfUnits() > 0 or self.data:
+        if len(self.child) > 1 and self.getNumberOfUnits() > 0:
             strResult += f'<pre {config.getClass(__name__)}>' + self.report() + '</pre>'
 
         m = self.getMarkers()
@@ -673,9 +671,6 @@ class Period(TContainer):
         l = self.getLength()
         strResult = '<g>'
 
-        if self.color is not None and l > 0:
-            strResult += '<rect fill="{}" opacity=".5" x="{}" y="{}" height="{}" width="{}"/>\n'.format(self.color,1,y+1,((config.diagram_bar_height * 2) * l)-2,x+config.diagram_width-4)
-
         if not self.child:
             strResult += '<text x="{}" y="{}" style="vertical-align:top"><tspan x="10" dy="1.5em">{}</tspan><tspan x="10" dy="1.5em">{}</tspan></text>\n'.format(0,y,self.getTitleXML(), self.getDateString())
             strResult += '<line stroke="black" stroke-width=".5" stroke-dasharray="2,10" x1="{}" y1="{}" x2="{}" y2="{}"/>\n'.format(0,y,x+config.diagram_width,y)
@@ -706,16 +701,11 @@ class Period(TContainer):
 
         strResult = '<g>'
 
-        if self.color is not None:
-            c = self.color
-        elif not self.child:
-            # high level definition period
-            c = '#aaffaa'
-        else:
-            c = "#c7c7fc"
+        if len(self.child) < 1:
+            self.scolor = 'red'
 
         strResult += '<a href="#{}">\n'.format(str(id(self)))
-        strResult += '<rect fill="{}" stroke="black" stroke-width=".5" x="{}" y="{}" height="{}" width="{}" rx="2">\n'.format(c, x_i, y, config.diagram_bar_height*2, (l.days + 1) * 2)
+        strResult += '<rect stroke="{}" fill="{}" stroke-width=".5" x="{}" y="{}" height="{}" width="{}" rx="2">\n'.format(self.scolor, self.color, x_i, y, config.diagram_bar_height*2, (l.days + 1) * 2)
         strResult += '<title>{}</title>\n'.format(self.getTitleXML() + self.getDateString() + '\n\n' + self.getDescriptionSVG() + '\n\n' + self.report())
         strResult += '</rect>'
         if self.getLength() > 13:
@@ -874,13 +864,7 @@ class Period(TContainer):
 
         strResult = '<g>'
 
-        if self.color is not None:
-            color = self.color
-        else:
-            color = '#ffaaaa'
-
         strResult += '<a href="#{}">'.format(str(id(self)))
-        strResult += '<rect opacity=".75" stroke="red" stroke-width=".5" fill="{}" x="{}" y="{}" height="{}" width="{}" rx="2">\n'.format(color, x_i, y, config.diagram_bar_height*2, len(self) * 2)
         strResult += '<title>{}</title>\n'.format(self.getTitleXML() + self.getDateString() + ' ' + self.getDescriptionString())
         strResult += '</rect>'
         strResult += '</a>'

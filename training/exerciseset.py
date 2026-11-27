@@ -81,7 +81,7 @@ class ExerciseSet(TItem):
         """ generic setter """
         
         for key, value in kwargs.items():
-            if key in ['dt','description','repetitions','d','short']:
+            if key in ['dt','description','repetitions','d','short','color','scolor']:
                 setattr(self, key, value)
             else:
                 print(f'error: {key} not defined for {self.__class__.__name__} = {value}', file=sys.stderr)

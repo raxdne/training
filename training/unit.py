@@ -115,7 +115,7 @@ class Unit(TItem):
         """ generic setter """
         
         for key, value in kwargs.items():
-            if key in ['dt','color','type','dist','description','marker','d']:
+            if key in ['dt','color','scolor','type','dist','description','marker','d']:
                 setattr(self, key, value)
             else:
                 print(f'error: {key} not defined for {self.__class__.__name__} = {value}', file=sys.stderr)
@@ -255,9 +255,7 @@ class Unit(TItem):
                     self.d = int(self._dist / dictArg[self.type] * 60)
                     #print('info updating duration: ' + str(self), file=sys.stderr)
 
-        if hasattr(self,'color') and self.color is not None:
-            pass
-        elif self.type is None or not self.type:
+        if self.type is None or not self.type:
             self.set(color='#cccccc')
         elif self.type in config.colors:
             self.set(color=config.colors[self.type])
@@ -406,14 +404,14 @@ class Unit(TItem):
 
     def toSVG(self,x,y):
 
-        """  """
+        """ returns SVG code for Unit 'self' in a vertical Timeline """
 
         strResult = ''
 
         if self._d.total_seconds() < 60:
             strResult += '<text x="{}" y="{}">{}<title>{}</title></text>\n'.format(x + config.diagram_bar_height / 2, y + config.diagram_bar_height, self.getDescriptionSVG(), str(self))
         else:
-            strResult += '<rect fill="{}"'.format(self.color)
+            strResult += f'<rect fill="{self.color}"'
 
             if self._dist is None or True:
                 # "about 25 distance units per hour"
@@ -424,7 +422,7 @@ class Unit(TItem):
             if self.isMarked():
                 strResult += ' stroke="red" stroke-width="1"'
             else:
-                strResult += ' stroke="black" stroke-width=".5"'
+                strResult += f' stroke="{self.scolor}" stroke-width=".5"'
 
             strResult += ' height="{}" width="{:.0f}" x="{}" y="{}"'.format(config.diagram_bar_height, bar_width, x, y)
             strResult += '>'

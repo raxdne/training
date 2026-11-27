@@ -66,7 +66,7 @@ class TContainer(TCore):
         self.dateFixed = None
 
         self.setPlan()
-        self.set(hist=True, time=True, accu=True)
+        self.set(color = '#eeeeee', scolor = '#cccccc', hist=False, time=False, accu=False)
         self.setVDefaults()
         self.setSkipPattern()
 

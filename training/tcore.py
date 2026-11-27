@@ -43,7 +43,8 @@ class TCore(ABC):
 
         self.title = str(t)
         self._descr = []
-        self.color = None
+        self.color = None   # fill color
+        self.scolor = None  # stroke color
         self.fText = False
 
 

@@ -68,6 +68,7 @@ class Bunch(TContainer):
         """  """
 
         super().__init__(t,l)
+        self.set(color = "#aaddaa", scolor='#aabbaa')
 
 
     def __str__(self):
@@ -85,7 +86,7 @@ class Bunch(TContainer):
         """ generic setter """
         
         for key, value in kwargs.items():
-            if key in ['dt','color','description','dateBegin', 'dateEnd','v_defaults','hist', 'time', 'accu']:
+            if key in ['dt','color','scolor','description','dateBegin', 'dateEnd','v_defaults','hist', 'time', 'accu']:
                 setattr(self, key, value)
             else:
                 print(f'error: {key} not defined for {self.__class__.__name__} = {value}', file=sys.stderr)
@@ -356,10 +357,7 @@ class Bunch(TContainer):
 
         """  """
 
-        strResult = f'<section {config.getClass(__name__)} id="{str(id(self))}"'
-        if self.color is not None:
-            strResult += ' style="background-color: {}"'.format(self.color)
-        strResult += '>\n'
+        strResult = f'<section {config.getClass(__name__)} id="{str(id(self))}" style="border: 1px solid {self.scolor}; border-radius: 5px;">\n'
 
         strResult += '<div class="header" ondblclick="removeDetails(this)"'
         if self.dateBegin <= date.today() and date.today() <= self.dateEnd:
@@ -467,12 +465,7 @@ class Bunch(TContainer):
         """ returns SVG code for Bunch 'self' in a vertical Timeline """
 
         strResult = '<g>'
-
-        if self.color is not None:
-            strResult += '<rect fill="{}" opacity=".5" x="{}" y="{}" height="{}" width="{}"/>\n'.format(self.color,1,y+1,((config.diagram_bar_height * 2)*len(self.child))-2,x+config.diagram_width-4)
-
         strResult += '<text x="{}" y="{}" style="vertical-align:top" text-anchor="right"><tspan x="10" dy="1.5em">{}</tspan><tspan x="10" dy="1.5em">{}</tspan><title>{}</title></text>\n'.format(0,y,self.getTitleXML(), self.getDateString(), (self.getTitleXML() + self.getDateString() + '\n\n' + self.getDescriptionString() + '\n\n' + self.report()))
-
         strResult += '</g>'
 
         return strResult
@@ -541,44 +534,27 @@ class Bunch(TContainer):
         # REQ: be config.diagram_height configurable
         config.diagram_height = 40 * (config.diagram_bar_height * 2) + 100
 
+        l = (self.dateEnd - self.dateBegin).days + 1
+        h = round(self.getDuration().total_seconds() / 60 / l)
+        if h < 20:
+            self.scolor = 'red'
+
         x_i = (self.dateBegin - dateBase).days * 2
 
         strResult = '<g>'
 
         # horizontal bar
 
-        if self.color is not None:
-            color = self.color
-        else:
-            color = '#ffaaaa'
-
         strResult += '<a href="#{}">'.format(str(id(self)))
-        strResult += '<rect opacity=".75" stroke="red" stroke-width=".5" fill="{}" x="{}" y="{}" height="{}" width="{}" rx="2">\n'.format(color, x_i, y, config.diagram_bar_height*2, len(self) * 2)
+        strResult += '<rect opacity=".75" stroke="{}" stroke-width=".5" fill="{}" x="{}" y="{}" height="{}" width="{}" rx="2">\n'.format(self.scolor, self.color, x_i, y, config.diagram_bar_height*2, len(self) * 2)
         strResult += '<title>{}</title>\n'.format(self.getTitleXML() + self.getDateString() + ' ' + self.getDescriptionString())
         strResult += '</rect>'
         strResult += '</a>'
 
         # vertical bar
 
-        l = (self.dateEnd - self.dateBegin).days + 1
-        h = round(self.getDuration().total_seconds() / 60 / l)
-
-        if self.color is not None:
-            scolor = 'red'
-            color = self.color
-        elif h > 20:
-            scolor = 'green'
-            color = '#aaffaa'
-        elif h > 4:
-            scolor = 'red'
-            color = '#ffaaaa'
-        else:
-            h = 2
-            scolor = 'red'
-            color = 'red'
-
         strResult += '<a href="#{}">'.format(str(id(self)))
-        strResult += '<rect opacity=".75" stroke="{}" stroke-width=".5" fill="{}" x="{}" y="{}" height="{}" width="{}">\n'.format(scolor, color, x_i + 1, config.diagram_height - h - 10, h, l * 2 - 2)
+        strResult += '<rect opacity=".75" stroke="{}" stroke-width=".5" fill="{}" x="{}" y="{}" height="{}" width="{}">\n'.format(self.scolor, self.color, x_i + 1, config.diagram_height - h - 10, h, l * 2 - 2)
         strResult += '<title>{}</title>\n'.format(self.getTitleXML() + self.getDateString() + '\n\n' + self.getDescriptionString() + '\n\n' + self.report())
         strResult += '</rect>'
         strResult += '</a>'

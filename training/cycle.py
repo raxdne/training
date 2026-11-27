@@ -58,6 +58,7 @@ class Cycle(TContainer):
         """  """
 
         super().__init__(t,l)
+        self.set(color = "#aaffaa", scolor='#aaddaa')
 
         for i in range(int(l)):
             self.child.append([]) # to get independant instances
@@ -82,7 +83,7 @@ class Cycle(TContainer):
         """ generic setter """
         
         for key, value in kwargs.items():
-            if key in ['dateBegin','dateEnd','dateFixed','color','description','title','v_defaults','hist', 'time', 'accu']:
+            if key in ['dateBegin','dateEnd','dateFixed','color','scolor','description','title','v_defaults','hist', 'time', 'accu']:
                 setattr(self, key, value)
             else:
                 print(f'error: {key} not defined for {self.__class__.__name__} = {value}', file=sys.stderr)
@@ -604,12 +605,9 @@ class Cycle(TContainer):
 
         """  """
 
-        strResult = f'<section {config.getClass(__name__)} id="{str(id(self))}"'
+        strResult = f'<section {config.getClass(__name__)} id="{str(id(self))}" style="border: 1px solid {self.scolor}; border-radius: 5px;">'
 
-        if self.color is not None:
-            strResult += ' style="background-color: {}"'.format(self.color)
-
-        strResult += '><div class="header" ondblclick="removeDetails(this)">' + self.getTitleXML() + ' ' + self.getDateString() + '</div>\n'
+        strResult += '<div class="header" ondblclick="removeDetails(this)">' + self.getTitleXML() + ' ' + self.getDateString() + '</div>\n'
 
         strResult += self.getDescriptionHTML()
 
@@ -730,18 +728,13 @@ class Cycle(TContainer):
 
     def toSVG(self, x = config.diagram_offset, y=0):
 
-        """  """
+        """ returns SVG code for Cycle 'self' in a vertical Timeline """
 
         strResult = '<g>'
 
-        if self.color is not None:
-            strResult += '<rect fill="{}" opacity=".5" x="{}" y="{}" height="{}" width="{}"/>\n'.format(self.color,1,y+1,((config.diagram_bar_height * 2)*len(self.child))-2,x+config.diagram_width-4)
-
         strResult += '<text x="{}" y="{}" style="vertical-align:top" text-anchor="right"><tspan x="10" dy="1.5em">{}</tspan><tspan x="10" dy="1.5em">{}</tspan><title>{}</title></text>\n'.format(0,y,self.getTitleXML(), self.getDateString(), (self.getTitleXML() + self.getDateString() + '\n\n' + self.getDescriptionString() + '\n\n' + self.report()))
 
-        if not self.child:
-            pass
-        else:
+        if len(self.child):
             y += config.diagram_bar_height / 2
             t = date.today()
             d = self.dateBegin
@@ -765,7 +758,7 @@ class Cycle(TContainer):
                     else:
                         strResult += u.toSVG(x_i,y)
                         if isinstance(u,Unit) or isinstance(u,Combination):
-                            x_i += u.getDuration().total_seconds() / 3600 * 25 * config.diagram_scale_dist + 5
+                            x_i += u.getDuration().total_seconds() / 3600 * 25 * config.diagram_scale_dist + 3
                     # TODO: add unit marker if u.isMarked()
                 if n:
                     strResult += '<text x="{}" y="{}" style="">{}</text>\n'.format(x_i + 2,y + config.diagram_bar_height,n)
@@ -867,43 +860,26 @@ class Cycle(TContainer):
         # TODO: make config.diagram_height configurable
         config.diagram_height = 40 * (config.diagram_bar_height * 2) + 100
 
+        h = round(self.getDuration().total_seconds() / 60 / l)
+        if h < 20:
+            self.scolor = 'red'
+
         x_i = (self.dateBegin - dateBase).days * 2
 
         strResult = '<g>'
 
         # horizontal bar
 
-        if self.color is not None:
-            color = self.color
-        else:
-            color = '#ffaaaa'
-
         strResult += '<a href="#{}">'.format(str(id(self)))
-        strResult += '<rect opacity=".75" stroke="red" stroke-width=".5" fill="{}" x="{}" y="{}" height="{}" width="{}" rx="2">\n'.format(color, x_i, y, config.diagram_bar_height*2, len(self) * 2)
+        strResult += '<rect opacity=".75" stroke="{}" stroke-width=".5" fill="{}" x="{}" y="{}" height="{}" width="{}" rx="2">\n'.format(self.scolor, self.color, x_i, y, config.diagram_bar_height*2, len(self) * 2)
         strResult += '<title>{}</title>\n'.format(self.getTitleXML() + self.getDateString() + ' ' + self.getDescriptionString())
         strResult += '</rect>'
         strResult += '</a>'
 
         # vertical bar
 
-        h = round(self.getDuration().total_seconds() / 60 / l)
-
-        if self.color is not None:
-            scolor = 'red'
-            color = self.color
-        elif h > 20:
-            scolor = 'green'
-            color = '#aaffaa'
-        elif h > 4:
-            scolor = 'red'
-            color = '#ffaaaa'
-        else:
-            h = 2
-            scolor = 'red'
-            color = 'red'
-
         strResult += '<a href="#{}">'.format(str(id(self)))
-        strResult += '<rect opacity=".75" stroke="{}" stroke-width=".5" fill="{}" x="{}" y="{}" height="{}" width="{}">\n'.format(scolor, color, x_i + 1, config.diagram_height - h - 10, h, l * 2 - 2)
+        strResult += '<rect opacity=".75" stroke="{}" stroke-width=".5" fill="{}" x="{}" y="{}" height="{}" width="{}">\n'.format(self.scolor, self.color, x_i + 1, config.diagram_height - h - 10, h, l * 2 - 2)
         strResult += '<title>{}</title>\n'.format(self.getTitleXML() + self.getDateString() + '\n\n' + self.getDescriptionString() + '\n\n' + self.report())
         strResult += '</rect>'
         strResult += '</a>'

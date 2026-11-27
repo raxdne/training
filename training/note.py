@@ -79,7 +79,7 @@ class Note(TItem):
         """ generic setter """
         
         for key, value in kwargs.items():
-            if key in ['dt','title','description']:
+            if key in ['dt','title','description','color','scolor']:
                 setattr(self, key, value)
             else:
                 print(f'error: {key} not defined for {self.__class__.__name__} = {value}', file=sys.stderr)
@@ -155,7 +155,7 @@ class Note(TItem):
 
     def toSVG(self,x,y):
 
-        """  """
+        """ returns SVG code for Note 'self' in a vertical Timeline """
 
         return f'<text x="{x + config.diagram_bar_height / 2}" y="{y + config.diagram_bar_height}">{self.title}{self.getDescriptionString()}<title>{str(self)}</title></text>\n'
 
