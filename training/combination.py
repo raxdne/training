@@ -144,7 +144,7 @@ class Combination(TItem):
 
         if dictArg is not None:
             for c in self.child:
-                if isinstance(c,Unit):
+                if isinstance(c,Unit) or isinstance(c,Combination):
                     c.updateValues(dictArg)
 
         return self
@@ -310,7 +310,7 @@ class Combination(TItem):
 
         strResult = f'<div {config.getClass(__name__)}'
         if self.color is not None:
-            strResult += ' style="background-color: {}"'.format(self.color)
+            strResult += f' style="background-color: {self.color}"'
         strResult += '>'
 
         if hasattr(self,'title') and len(self.title) > 0:

@@ -713,13 +713,13 @@ class TContainer(TCore):
         """ update Histogram chart of periods and cycles """
 
         if hasattr(self,'strPlotHist'):
-            print(f'info: re-using plot of "{self.title}"', file=sys.stderr)
+            print(f'info: re-using plot of {self.id} "{self.title}"', file=sys.stderr)
             return
 
         if len(self.data) < 1:
             self.stat()
         else:
-            print(f'info: re-using data of "{self.title}"', file=sys.stderr)
+            print(f'info: re-using data of {self.id} "{self.title}"', file=sys.stderr)
 
         strResult = '<pre>not enough data to plot</pre>'
 
@@ -778,13 +778,13 @@ class TContainer(TCore):
         # TODO: https://matplotlib.org/stable/gallery/lines_bars_and_markers/scatter_hist.html
 
         if hasattr(self,'strPlotTimeDist'):
-            print(f'info: re-using plot of "{self.title}"', file=sys.stderr)
+            print(f'info: re-using plot of {self.id} "{self.title}"', file=sys.stderr)
             return
 
         if len(self.data) < 1:
             self.stat()
         else:
-            print(f'info: re-using data of "{self.title}"', file=sys.stderr)
+            print(f'info: re-using data of {self.id} "{self.title}"', file=sys.stderr)
 
         strResult = '<pre>not enough data to plot</pre>'
 
@@ -883,13 +883,13 @@ class TContainer(TCore):
         """ Accumulation chart of periods and cycles """
 
         if hasattr(self,'strPlotAccumulation'):
-            print(f'info: re-using plot of "{self.title}"', file=sys.stderr)
+            print(f'info: re-using plot of {self.id} "{self.title}"', file=sys.stderr)
             return
 
         if len(self.data) < 1:
             self.stat()
         else:
-            print(f'info: re-using data of "{self.title}"', file=sys.stderr)
+            print(f'info: re-using data of {self.id} "{self.title}"', file=sys.stderr)
 
         strResult = '<pre>not enough data to plot</pre>'
 
@@ -977,13 +977,13 @@ class TContainer(TCore):
         """ Accumulation chart of periods and cycles """
 
         if hasattr(self,'strPlotAccumulationDuration'):
-            print(f'info: re-using plot of "{self.title}"', file=sys.stderr)
+            print(f'info: re-using plot of {self.id} "{self.title}"', file=sys.stderr)
             return
 
         if len(self.data) < 1:
             self.stat()
         else:
-            print(f'info: re-using data of "{self.title}"', file=sys.stderr)
+            print(f'info: re-using data of {self.id} "{self.title}"', file=sys.stderr)
 
         strResult = '<pre>not enough data to plot</pre>'
 
@@ -1085,7 +1085,7 @@ class TContainer(TCore):
 
         """  """
 
-        strResult = f'{strIndent}<a href="#{str(id(self))}">{self.getTitleXML()}</a>' + self.getDateString() + '\n'
+        strResult = f'{strIndent}<a href="#{self.id}">{self.getTitleXML()}</a>' + self.getDateString() + '\n'
 
         for c in self.child:
             if isinstance(c,TContainer):

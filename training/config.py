@@ -70,7 +70,7 @@ style = """
     div.training-combination {margin: 5px 5px 5px 5px;}
     div.training-exerciseset {}
     img {max-width:100%; max-height:100%;}
-    pre {padding: 6px;}
+    pre {padding: 6px;background-color: #eeeeee;border-radius: 3px;}
     table {border-collapse: collapse; empty-cells:show; margin-left:0px; margin-right:0px;}
     table.graph {border: none; vertical-align:top;}
     table.training-combination {margin: 5px 5px 5px 5px;}

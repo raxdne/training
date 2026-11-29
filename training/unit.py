@@ -255,8 +255,8 @@ class Unit(TItem):
                     self.d = int(self._dist / dictArg[self.type] * 60)
                     #print('info updating duration: ' + str(self), file=sys.stderr)
 
-        if self.type is None or not self.type:
-            self.set(color='#cccccc')
+        if self.color is not None:
+            pass
         elif self.type in config.colors:
             self.set(color=config.colors[self.type])
         elif self.type[0] in config.colors:

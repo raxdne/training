@@ -52,7 +52,7 @@ class TItem(TCore):
 
         self._dt = None
         self.tPlan = None
-        self.set(color = '#cccccc', scolor = '#aaaaaa')
+        #self.set(color = '#cccccc', scolor = '#aaaaaa')
         self.marker = False
 
 

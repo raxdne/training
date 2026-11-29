@@ -41,6 +41,7 @@ class TCore(ABC):
 
         """  """
 
+        self.id = id(self)
         self.title = str(t)
         self._descr = []
         self.color = None   # fill color

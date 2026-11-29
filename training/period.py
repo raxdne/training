@@ -582,7 +582,7 @@ class Period(TContainer):
 
         """  """
 
-        strResult = f'<section {config.getClass(__name__)} id="{str(id(self))}" style="border: 1px solid {self.scolor}; border-radius: 5px;">'
+        strResult = f'<section {config.getClass(__name__)} id="{self.id}" style="border: 1px solid {self.scolor}; border-radius: 5px;">'
 
         strResult += '<div class="header" ondblclick="removeDetails(this);" title="Double Click to hide the details">' + self.getTitleXML()
         if isinstance(self.dateBegin,date) and isinstance(self.dateEnd,date):
@@ -599,7 +599,7 @@ class Period(TContainer):
             strResult += '<p>Marked Units (Peaks)</p>'
             strResult += '<ol>'
             for c in m:
-                strResult += f'<li>{c}</li>'
+                strResult += f'<li>{c.toHtmlTable()}</li>'
             strResult += '</ol>'
 
         if len(self.child) > 1:
@@ -706,7 +706,7 @@ class Period(TContainer):
         if len(self.child) < 1:
             self.scolor = 'red'
 
-        strResult += '<a href="#{}">\n'.format(str(id(self)))
+        strResult += f'<a href="#{self.id}">\n'
         strResult += '<rect stroke="{}" fill="{}" stroke-width=".5" x="{}" y="{}" height="{}" width="{}" rx="2">\n'.format(self.scolor, self.color, x_i, y, config.diagram_bar_height*2, (l.days + 1) * 2)
         strResult += '<title>{}</title>\n'.format(self.getTitleXML() + self.getDateString() + '\n\n' + self.getDescriptionSVG() + '\n\n' + self.report())
         strResult += '</rect>'
@@ -866,7 +866,7 @@ class Period(TContainer):
 
         strResult = '<g>'
 
-        strResult += '<a href="#{}">'.format(str(id(self)))
+        strResult += f'<a href="#{self.id}">'
         strResult += '<title>{}</title>\n'.format(self.getTitleXML() + self.getDateString() + ' ' + self.getDescriptionString())
         strResult += '</rect>'
         strResult += '</a>'
