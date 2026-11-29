@@ -83,7 +83,7 @@ class Cycle(TContainer):
         """ generic setter """
         
         for key, value in kwargs.items():
-            if key in ['dateBegin','dateEnd','dateFixed','color','scolor','description','title','v_defaults','hist', 'time', 'accu']:
+            if key in ['recursive','dateBegin','dateEnd','dateFixed','color','scolor','description','title','v_defaults','hist', 'time', 'accu']:
                 setattr(self, key, value)
             else:
                 print(f'error: {key} not defined for {self.__class__.__name__} = {value}', file=sys.stderr)

@@ -81,12 +81,14 @@ class Period(TContainer):
         
         """ generic setter """
         
+        if kwargs.get('recursive',False):
+            for c in self.child:
+                if isinstance(c,TContainer):
+                    c.set(**kwargs)
+
         for key, value in kwargs.items():
-            if key in ['title','color','scolor','description','dateBegin', 'dateEnd','v_defaults','hist', 'time', 'accu']:
+            if key in ['recursive','title','color','scolor','description','dateBegin', 'dateEnd','v_defaults','hist', 'time', 'accu']:
                 setattr(self, key, value)
-                #for c in self.child:
-                #    if isinstance(c,TContainer):
-                #        setattr(c, key, value)
             else:
                 print(f'error: {key} not defined for {self.__class__.__name__} = {value}', file=sys.stderr)
 

@@ -86,7 +86,7 @@ class Bunch(TContainer):
         """ generic setter """
         
         for key, value in kwargs.items():
-            if key in ['dt','color','scolor','description','dateBegin', 'dateEnd','v_defaults','hist', 'time', 'accu']:
+            if key in ['recursive','dt','color','scolor','description','dateBegin', 'dateEnd','v_defaults','hist', 'time', 'accu']:
                 setattr(self, key, value)
             else:
                 print(f'error: {key} not defined for {self.__class__.__name__} = {value}', file=sys.stderr)
