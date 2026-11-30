@@ -599,7 +599,7 @@ class Period(TContainer):
             strResult += '<p>Marked Units (Peaks)</p>'
             strResult += '<ol>'
             for c in m:
-                strResult += f'<li>{c.toHtmlTable()}</li>'
+                strResult += f'<li>{c.toHtmlShort()}</li>'
             strResult += '</ol>'
 
         if len(self.child) > 1:

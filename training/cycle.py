@@ -620,7 +620,7 @@ class Cycle(TContainer):
             strResult += '<p>Marked Units (Peaks)</p>'
             strResult += '<ol>'
             for u in m:
-                strResult += f'<li>{u.toHtmlTable()}</li>'
+                strResult += f'<li>{u.toHtmlShort()}</li>'
             strResult += '</ol>'
 
         if len(self.child) > 1:

@@ -305,6 +305,11 @@ class Unit(TItem):
         elif isinstance(o,str):
             return self.parse(o.split(';'))
         elif isinstance(o,list):
+
+            if re.search(r'\++$', o[-1]) is not None:
+                self.set(marker = True, color = '#ffffaa')
+                del(o[-1])
+
             if len(o) == 1:
                 # type only
                 self.set(type=o[0])
@@ -316,6 +321,7 @@ class Unit(TItem):
                 self.set(dt=o[0],dist=o[1],type=o[2])
             elif len(o) > 3:
                 self.set(dt=o[0],dist=o[1],type=o[2],d=o[3],description=o[4:])
+
             return True
         else:
             return False

@@ -52,7 +52,7 @@ class TItem(TCore):
 
         self._dt = None
         self.tPlan = None
-        #self.set(color = '#cccccc', scolor = '#aaaaaa')
+        self.set(scolor = '#aaaaaa')
         self.marker = False
 
 
@@ -83,6 +83,13 @@ class TItem(TCore):
         """  """
 
         pass
+
+
+    def toHtmlShort(self):
+
+        """  """
+
+        return f'<div {config.getClass(__name__)} style="background-color: {self.color}">{self.toStringShort()}</div>'
 
 
     def mark(self):
