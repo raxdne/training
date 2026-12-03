@@ -357,7 +357,7 @@ class Bunch(TContainer):
 
         """  """
 
-        strResult = f'<section {config.getClass(__name__)} id="{self.id}" style="border: 1px solid {self.scolor}; border-radius: 5px;">\n'
+        strResult = f'<section {config.getClass(__name__)} id="{self.id}" style="border: 1px solid {self.scolor};">\n'
 
         strResult += '<div class="header" ondblclick="removeDetails(this)"'
         if self.dateBegin <= date.today() and date.today() <= self.dateEnd:
@@ -368,17 +368,17 @@ class Bunch(TContainer):
 
         if self.getNumberOfUnits() > 0:
             strResult += f'<pre {config.getClass(__name__)}>' + self.report() + '</pre>'
-            
-        m = self.getMarkers()
-        if len(m) > 0:
-            strResult += '<p>Marked Units (Peaks)</p>'
-            strResult += '<ol>'
-            for u in m:
-                strResult += f'<li>{u.toHtmlShort()}</li>'
-            strResult += '</ol>'
+
+            m = self.getMarkers()
+            if len(m) > 0:
+                strResult += '<p>Marked Units (Peaks)</p>'
+                strResult += '<ol>'
+                for u in m:
+                    strResult += f'<li>{u.toHtmlShort()}</li>'
+                strResult += '</ol>'
 
         if len(self.child) > 1:
-            strResult += '<div style="text-align: center;margin: 0px;">'
+            strResult += '<div class="plot">'
             if self.hist:
                 strResult += self.plotHist()
             if self.time:

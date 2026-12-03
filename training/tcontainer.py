@@ -1119,7 +1119,7 @@ class TContainer(TCore):
 
         for c in l:
             if isinstance(c,TContainer):
-                strResult += f'<section {config.getClass(__name__)} id="{str(id(c))}"'
+                strResult += f'<section {config.getClass(__name__)} id="{c.id}"'
 
                 strResult += '<div class="header">' + c.getTitleXML()
                 if isinstance(c.dateBegin,date) and isinstance(c.dateEnd,date):
@@ -1129,7 +1129,7 @@ class TContainer(TCore):
                 strResult += '<pre>' + c.report() + '</pre>'
 
                 if isinstance(c,TContainer) and c.getNumberOfCycles() > 0:
-                    strResult += '<div>'
+                    strResult += '<div class="plot">'
                     strResult += c.plotAccumulationDuration()
                     #strResult += c.plotAccumulation()
                     strResult += c.plotHist()
@@ -1177,7 +1177,6 @@ class TContainer(TCore):
         for c in l:
             if isinstance(c,TContainer):
                 strResult += "<td class='graph'>\n"
-                #strResult += '<section class="{}" id="{}">'.format(__name__, str(id(c)))
 
                 strResult += '<div class="header">' + c.getTitleXML()
                 if isinstance(c.dateBegin,date) and isinstance(c.dateEnd,date):

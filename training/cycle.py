@@ -605,7 +605,7 @@ class Cycle(TContainer):
 
         """  """
 
-        strResult = f'<section {config.getClass(__name__)} id="{self.id}" style="border: 1px solid {self.scolor}; border-radius: 5px;">'
+        strResult = f'<section {config.getClass(__name__)} id="{self.id}" style="border: 1px solid {self.scolor};">'
 
         strResult += '<div class="header" ondblclick="removeDetails(this)">' + self.getTitleXML() + ' ' + self.getDateString() + '</div>\n'
 
@@ -613,18 +613,17 @@ class Cycle(TContainer):
 
         if self.getNumberOfUnits() > 0:
             strResult += f'<pre {config.getClass(__name__)}>' + self.report() + '</pre>'
-            
-        d_today = date.today()
-        m = self.getMarkers()
-        if len(m) > 0:
-            strResult += '<p>Marked Units (Peaks)</p>'
-            strResult += '<ol>'
-            for u in m:
-                strResult += f'<li>{u.toHtmlShort()}</li>'
-            strResult += '</ol>'
+
+            m = self.getMarkers()
+            if len(m) > 0:
+                strResult += '<p>Marked Units (Peaks)</p>'
+                strResult += '<ol>'
+                for u in m:
+                    strResult += f'<li>{u.toHtmlShort()}</li>'
+                strResult += '</ol>'
 
         if len(self.child) > 1:
-            strResult += '<div style="text-align: center;margin: 0px;">'
+            strResult += '<div class="plot">'
             if self.accu:
                 strResult += self.plotAccumulationDuration()
                 #strResult += self.plotAccumulation()
@@ -639,6 +638,7 @@ class Cycle(TContainer):
         strResult += '<colgroup><col span="1" style="width: 10%;"><col span="1" style="width: 90%;"></colgroup>\n'
 
         strResult += '<tbody>'
+        d_today = date.today()
         dt_i = datetime.combine(self.dateBegin,time(0)).astimezone(None)
         for v in self.child:
             if dt_i.date() == d_today:

@@ -56,34 +56,67 @@ plot_min = 1
 
 style = """
 <style>
-    /* body {font-family: Arial,sans-serif; font-size:12px;} */
-    section {padding: 3px;}
+    body {
+        font-family: Arial,sans-serif; 
+        font-size:12px;
+    }
+    
+    section {
+        padding: 0.5em; 
+        border: 1px solid #cccccc; 
+        border-radius: 5px;
+    }
+    section.training-period {}
+    section.training-cycle {}
+    section.training-bunch {}
+    
     section > * {margin: 0.1em 0.5em 0.5em 0.1em;}
-    section > *:not(.header) {margin: 0.5em 2em 0.5em 2em;}
+    section > *:not(.header) {margin: 0.5em 1em 0.5em 1em;}
+    
     div.header {font-weight:bold;}
-    div:has(svg) {display: inline-block; white-space: nowrap;}
+    div:has(svg) {
+        display: inline-block; 
+        white-space: nowrap;
+    }
     div.training-date {margin: 2px 1px 2px 1px;}
+    div.training-exerciseset {}
     div.training-unit {margin: 2px 1px 2px 1px;}
     div.training-note {margin: 2px 1px 2px 1px;}
-    div.training-cycle {margin: 5px 5px 5px 5px;}
-    div.training-period {margin: 5px 5px 5px 5px;}
-    div.training-combination {margin: 5px 5px 5px 5px;}
-    div.training-exerciseset {}
+    div.training-titem {margin: 5px 5px 5px 5px;}
+    div.training-tcore {margin: 5px 5px 5px 5px;}
+    div.plot {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
     img {max-width:100%; max-height:100%;}
-    pre {padding: 6px;background-color: #eeeeee;border-radius: 3px;}
-    table {border-collapse: collapse; empty-cells:show; margin-left:0px; margin-right:0px;}
+    
+    pre {
+        padding: 6px;
+        background-color: #eeeeee;
+        border-radius: 3px;
+    }
+    
+    table {
+        border-collapse: collapse; 
+        empty-cells:show; 
+        margin-left:0px; 
+        margin-right:0px;
+    }
     table.graph {border: none; vertical-align:top;}
     table.training-combination {margin: 5px 5px 5px 5px;}
     tr.training-exerciseset {}
     /* tr:nth-of-type(odd) {background-color: #eeeeee;} */
     th, td {padding: 3px}
-    td { vertical-align:top;}
+    td { border: 1px solid #c7c7c7; vertical-align:top;}
     td.we {background-color: #eeeeee;}
     td.graph {border: none; vertical-align:top;}
+    
     ul, ol {padding: 0px 0px 0px 2em;}
     div > ul {margin-top: 2px; margin-bottom: 3px;}
+    
     a:link {text-decoration:none;}
-    section, td { border: 1px solid #c7c7c7;}
 </style>
 """
 
@@ -117,7 +150,7 @@ script = """
 </script>
 """
 
-footer = f'<hr/><p align="right">Created using <a target="_blank" href="https://github.com/raxdne/training">training</a> at {datetime.now()}</p>\n'
+footer = f'<p align="right">Created using <a target="_blank" href="https://github.com/raxdne/training">training</a> at {datetime.now()}</p>\n'
 
 def getSettingsStr():
 

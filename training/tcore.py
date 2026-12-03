@@ -46,7 +46,6 @@ class TCore(ABC):
         self._descr = []
         self.color = None   # fill color
         self.scolor = None  # stroke color
-        self.fText = False
 
 
     def __imul__(self,f):
@@ -81,9 +80,12 @@ class TCore(ABC):
     @final
     def dup(self):
 
-        """  """
+        """ returns a copy and generate an own id for it """
 
-        return copy.deepcopy(self)
+        r = copy.deepcopy(self)
+        r.id = id(r)
+
+        return r
 
 
     def toString(self):
@@ -321,7 +323,7 @@ class TCore(ABC):
 
 
     @final
-    def toHtmlFile(self):
+    def toHtmlFile(self, toc=False, gantt=True, dayline=True):
 
         """ returns html/body + content """
 
@@ -339,23 +341,24 @@ class TCore(ABC):
 
         strResult += config.script
 
-        strResult += "</head>\n<body>\n"
+        strResult += "</head>"
 
-        strResult += f'<h1>{self.getTitleXML()}</h1>'
+        strResult += "<body>"
 
-        if self.fText:
-            if callable(getattr(self, 'toHtmlTableOfContent', None)):
-                strResult += '<pre>' + self.toHtmlTableOfContent() + '</pre>\n'
-        else:
-            strResult += '<div style="text-align: center;margin: 40px;">' + self.toSVGGanttChart() + '</div>\n'
+        strResult += '<section>'
+
+        if toc and callable(getattr(self, 'toHtmlTableOfContent', None)):
+            strResult += '<pre>' + self.toHtmlTableOfContent() + '</pre>\n'
+
+        if gantt:
+            strResult += '<div class="plot">' + self.toSVGGanttChart() + '</div>\n'
 
         strResult += self.toHtmlTable()
 
-        if not self.fText:
-            strResult += f'<section {config.getClass(__name__)}>'
-            strResult += '<div class="header">' + self.getTitleXML() + self.getDateString() + '</div>\n'
-            strResult += '<div style="text-align: center;margin: 40px;">' + self.toSVGDiagram() + '</div>\n'
-            strResult += '</section>\n'
+        if dayline:
+            strResult += '<div class="plot">' + self.toSVGDiagram() + '</div>\n'
+
+        strResult += '</section>\n'
 
         strResult += config.footer
 

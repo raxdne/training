@@ -582,7 +582,7 @@ class Period(TContainer):
 
         """  """
 
-        strResult = f'<section {config.getClass(__name__)} id="{self.id}" style="border: 1px solid {self.scolor}; border-radius: 5px;">'
+        strResult = f'<section id="{self.id}" style="border: 1px solid {self.scolor};">'
 
         strResult += '<div class="header" ondblclick="removeDetails(this);" title="Double Click to hide the details">' + self.getTitleXML()
         if isinstance(self.dateBegin,date) and isinstance(self.dateEnd,date):
@@ -594,16 +594,16 @@ class Period(TContainer):
         if len(self.child) > 1 and self.getNumberOfUnits() > 0:
             strResult += f'<pre {config.getClass(__name__)}>' + self.report() + '</pre>'
 
-        m = self.getMarkers()
-        if len(m) > 0:
-            strResult += '<p>Marked Units (Peaks)</p>'
-            strResult += '<ol>'
-            for c in m:
-                strResult += f'<li>{c.toHtmlShort()}</li>'
-            strResult += '</ol>'
+            m = self.getMarkers()
+            if len(m) > 0:
+                strResult += '<p>Marked Units (Peaks)</p>'
+                strResult += '<ol>'
+                for c in m:
+                    strResult += f'<li>{c.toHtmlShort()}</li>'
+                strResult += '</ol>'
 
         if len(self.child) > 1:
-            strResult += '<div style="text-align: center;margin: 0px;">'
+            strResult += '<div class="plot">'
             if self.accu:
                 strResult += self.plotAccumulationDuration()
                 #strResult += self.plotAccumulation()
