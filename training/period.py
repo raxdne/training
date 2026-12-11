@@ -544,9 +544,8 @@ class Period(TContainer):
                         del self.child[i+1:]
                         break
 
-            self.setLength((d - self.dateBegin).days + 1)
-            self.schedule(self.dateBegin)
             self.clean()
+            self.dateEnd = d
 
         return self
 

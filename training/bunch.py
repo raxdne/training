@@ -346,9 +346,8 @@ class Bunch(TContainer):
                 if r > 0:
                     self.child[i] = (r, self.child[i][1])
 
-            self.setLength((d - self.dateBegin).days + 1)
-            self.schedule(self.dateBegin)
             self.clean()
+            self.dateEnd = d
 
         return self
 

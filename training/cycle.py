@@ -144,6 +144,8 @@ class Cycle(TContainer):
 
             dt_i += timedelta(days=1)
 
+        self.dateEnd = self.dateBegin + timedelta(days=len(self.child) - 1)
+
         return self
 
 
@@ -445,7 +447,7 @@ class Cycle(TContainer):
             if delta > -1:
                 self.clean()
                 del self.child[delta+1:]
-                self.schedule(self.dateBegin)
+                self.dateEnd = d
 
         return self
 
