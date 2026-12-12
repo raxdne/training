@@ -170,15 +170,14 @@ class Bunch(TContainer):
 
         """ stat all descendant data to self.data and returns it as a nested list  """
 
-        if skipType is None:
-            skipType = self.skipType
-
         self.clean()
-
-        for v in self.child:
-            u = v[1]
-            if (isinstance(u,Unit) and u.isDefined()) or isinstance(u,Combination):
-                self.data.extend(v[0] * u.stat(skipType))
+        if self.child:
+            if skipType is None:
+                skipType = self.skipType
+            for v in self.child:
+                u = v[1]
+                if (isinstance(u,Unit) and u.isDefined()) or isinstance(u,Combination):
+                    self.data.extend(v[0] * u.stat(skipType))
 
         return self.data
 
@@ -299,7 +298,7 @@ class Bunch(TContainer):
             objResult = o.dup()
             self.child.append((1,objResult))
         else:
-            print('error: type ' + str(type(u)), file=sys.stderr)
+            print('error: type ' + str(type(o)), file=sys.stderr)
 
         return objResult
 

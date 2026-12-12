@@ -193,8 +193,14 @@ class Combination(TItem):
             if u.dt is not None and ((dt0 is not None and u.dt.date() < dt0) or (dt1 is not None and dt1 < u.dt.date())):
                 # u is out of interval
                 pass 
+            elif isinstance(u,Combination):
+                intResult += u.getNumberOfUnits(dt0,dt1)
             elif isinstance(u,Unit) and u.isDefined():
                 intResult += 1
+
+        if intResult > 0 and not self.logicAnd:
+            # there is minimum one Unit inside the interval, so count this as one Alternative
+            intResult = 1
 
         return intResult
 
@@ -276,10 +282,10 @@ class Combination(TItem):
                 if isinstance(u,Combination) or isinstance(u,ExerciseSet) or (isinstance(u,Unit) and u.isDefined()):
                     listResult.extend(u.stat(skipType))
         else:
-            # stat longest unit of alternatives only
-            m = self.getRepresentativeAlternative()
-            if m is not None:
-                listResult.extend(m.stat(skipType))
+            if len(self.title) < 1:
+                listResult.extend([[0, 0.0, self.getDuration(skipType).total_seconds() / 60, 'Alternatives']])
+            else:
+                listResult.extend([[0, 0.0, self.getDuration(skipType).total_seconds() / 60, self.title]])
 
         return listResult
 

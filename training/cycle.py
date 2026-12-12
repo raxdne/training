@@ -577,10 +577,10 @@ class Cycle(TContainer):
 
         """ stat all descendant data to self.data and returns it as a nested list  """
 
+        self.clean()
         if self.child:
             if skipType is None:
                 skipType = self.skipType
-            self.clean()
             for v in self.child:
                 for u in v:
                     if u.dt is None or (dt0 is not None and u.dt.date() < dt0) or (dt1 is not None and dt1 < u.dt.date()):

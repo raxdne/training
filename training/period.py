@@ -567,12 +567,12 @@ class Period(TContainer):
         """ stat all descendant data to self.data and returns it as a nested list  """
 
         self.clean()
-
-        if skipType is None:
-            skipType = self.skipType
-        for c in self.child:
-            if isinstance(c,TContainer):
-                self.data.extend(c.stat(dt0,dt1,skipType))
+        if self.child:
+            if skipType is None:
+                skipType = self.skipType
+            for c in self.child:
+                if isinstance(c,TContainer):
+                    self.data.extend(c.stat(dt0,dt1,skipType))
 
         return self.data
 
