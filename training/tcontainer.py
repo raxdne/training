@@ -674,33 +674,32 @@ class TContainer(TCore):
         if sum_h < 0.1:
             return strResult
 
-        for k in sorted(self.summary.keys()):
+        # build a compressed dictionary
+        s = {}
+        for k in self.summary.keys():
+            s[k] = []
+            s[k].append(len(self.summary[k][0]))
+            s[k].append(sum(self.summary[k][0]))
+            s[k].append(sum(self.summary[k][1]) / 60.0)
+
+        for k, v in sorted(s.items(), key=lambda item: item[1][2], reverse=True):
             # all kinds of units
-            sum_k = sum(self.summary[k][1]) / 60.0
-            sum_d = sum(self.summary[k][0])
+            n_k   = v[0]
+            dist_sum = v[1]
+            minutes_sum = v[2]
 
-            if sum_k > 0.01:
-                strResult += ("{:4} x {:" + str(config.max_length_type) + "} ").format(len(self.summary[k][0]), k)
-
-                if not self.summary[k][0]:
-                    strResult += ("{:7}    {:7.01f} h {:.02f}\n").format(' ',
-                                                                         sum_k,
-                                                                         sum_k / sum_h)
-                elif len(self.summary[k][0]) < 3:
-                    strResult += ("{:7.01f} {} {:7.01f} h {:.02f}\n").format(sum_d,
-                                                                             config.unit_distance,
-                                                                             sum_k,
-                                                                             sum_k / sum_h)
-                else:
-                    strResult += ("{:7.01f} {} {:7.02f} {} {:7.01f} h {:.02f} {:5.01f} /{:5.01f} /{:5.01f}\n").format(sum_d,
-                                                                                                                      config.unit_distance,
-                                                                                                                      sum_d / p * 7.0,
-                                                                                                                      config.unit_distance + '/Week',
-                                                                                                                      sum_k,
-                                                                                                                      sum_k / sum_h,
-                                                                                                                      min(self.summary[k][0]),
-                                                                                                                      mean(self.summary[k][0]),
-                                                                                                                      max(self.summary[k][0]))
+            if minutes_sum > 0.01:
+                strResult += ("{:4} x {:" + str(config.max_length_type) + "} ").format(n_k, k)
+                strResult += f'{minutes_sum:7.01f} h {round(minutes_sum * 100.0 / sum_h):3} %'
+                if dist_sum > 0.1:
+                    strResult += f' {dist_sum:7.01f} {config.unit_distance}'
+                    if n_k > 2:
+                        dist_minimum =  min(self.summary[k][0])
+                        dist_mean    = mean(self.summary[k][0])
+                        if (dist_mean - dist_minimum) > 0.001:
+                            dist_maximum =  max(self.summary[k][0])
+                            strResult += f' {dist_minimum:5.01f} /{dist_mean:5.01f} /{dist_maximum:5.01f}'
+                strResult += '\n'
 
         if n > 0:
             strResult += "\n{} Units {:.1f} h in {} Days ≌ {:.2f} h/Week ≌ {:.0f} min/d\n".format(n, sum_h, p, sum_h * 7.0 / p, sum_h * 60 / p)
