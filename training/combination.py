@@ -86,7 +86,7 @@ class Combination(TItem):
         """ generic setter """
         
         for key, value in kwargs.items():
-            if key in ['dt','color','scolor','logicAnd','description','d','title']:
+            if key in ['dt','time','color','scolor','logicAnd','description','d','title']:
                 setattr(self, key, value)
             else:
                 print(f'error: {key} not defined for {self.__class__.__name__} = {value}', file=sys.stderr)
@@ -488,18 +488,18 @@ class Combination(TItem):
         if len(self.child) > 0:
             if self.logicAnd:
                 summary = f'Combination: {self.title}{self.toStringShort()}'
-                m = self.child[0]
+                #m = self.child[0]
             else:
                 summary = f'Alternatives: {self.title}{self.toStringShort()}'
-                m = self.getRepresentativeAlternative()
+                #m = self.getRepresentativeAlternative()
 
-            if isinstance(m,TItem) and isinstance(self.dt,datetime):
+            if isinstance(self.dt,datetime):
                 # day defined
                 event = Event()
                 event.add('dtstamp', datetime.now().astimezone(None))
                 event.add('summary', summary)
             
-                if self.dt.time() == time(0) or self.getDuration().seconds == 0 or (isinstance(m.dt,datetime) and m.dt.time() == time(0)):
+                if self.dt.time() == time(0):
                     # no time value defined
                     event.add('dtstart', self.dt.date())
                     event.add('dtend', self.dt.date() + timedelta(days=1))
@@ -510,7 +510,7 @@ class Combination(TItem):
                 cal.add_component(event)
 
             else:
-                print(f'error: {m} not defined', file=sys.stderr)
+                print(f'error ical: {self} not defined', file=sys.stderr)
 
 
 if __name__ == '__main__':

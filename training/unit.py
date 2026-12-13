@@ -115,7 +115,7 @@ class Unit(TItem):
         """ generic setter """
         
         for key, value in kwargs.items():
-            if key in ['dt','color','scolor','type','dist','description','marker','d']:
+            if key in ['dt','time','color','scolor','type','dist','description','marker','d']:
                 setattr(self, key, value)
             else:
                 print(f'error: {key} not defined for {self.__class__.__name__} = {value}', file=sys.stderr)

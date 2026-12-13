@@ -128,21 +128,22 @@ class Cycle(TContainer):
 
         super().schedule(argDateOrYear, intMonth, intDay)
         
-        dt_earliest = None
-        dt_latest   = None
         dt_i = datetime.combine(self.dateBegin,time(0)).astimezone(None)
 
-        for d in self.child:
-
-            if config.sun is not None:
-                # fix 't' according to sunrise/sunset
+        if config.sun is None:
+            # no suntime to calculate
+            for v in self.child:
+                for u in v:
+                    u.setDate(dt_i)
+                dt_i += timedelta(days=1)
+        else:
+            # provide daylight period (sunrise,sunset)
+            for v in self.child:
                 dt_earliest = config.sun.get_local_sunrise_time(dt_i) + timedelta(seconds=config.twilight)
                 dt_latest   = config.sun.get_local_sunset_time(dt_i)  - timedelta(seconds=config.twilight)
-
-            for t in d:
-                t.setDate(dt_i,dt_earliest,dt_latest)
-
-            dt_i += timedelta(days=1)
+                for u in v:
+                    u.setDate(dt_i,dt_earliest,dt_latest)
+                dt_i += timedelta(days=1)
 
         self.dateEnd = self.dateBegin + timedelta(days=len(self.child) - 1)
 
