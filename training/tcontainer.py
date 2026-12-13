@@ -693,7 +693,7 @@ class TContainer(TCore):
                 strResult += f'{minutes_sum:7.01f} h {round(minutes_sum * 100.0 / sum_h):3} %'
                 if dist_sum > 0.1:
                     strResult += f' {dist_sum:7.01f} {config.unit_distance}'
-                    if n_k > 2:
+                    if n_k > 1:
                         dist_minimum =  min(self.summary[k][0])
                         dist_mean    = mean(self.summary[k][0])
                         if (dist_mean - dist_minimum) > 0.001:

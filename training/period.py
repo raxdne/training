@@ -88,6 +88,7 @@ class Period(TContainer):
 
         for key, value in kwargs.items():
             if key in ['recursive','title','color','scolor','description','dateBegin', 'dateEnd','v_defaults','hist', 'time', 'accu']:
+                #print(f'trace: {key}={value} for {self.__class__.__name__}', file=sys.stderr)
                 setattr(self, key, value)
             else:
                 print(f'error: {key} not defined for {self.__class__.__name__} = {value}', file=sys.stderr)
@@ -110,6 +111,7 @@ class Period(TContainer):
         
         """ returns a Copy object with same properties """
         
+        #print(f'trace: transform {self.__class__.__name__} "{self.title}"', file=sys.stderr)
         if len(self.child) < 1 and False:
             r = Cycle(self.title,self.getLength())
         else:

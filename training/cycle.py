@@ -84,6 +84,7 @@ class Cycle(TContainer):
         
         for key, value in kwargs.items():
             if key in ['recursive','dateBegin','dateEnd','dateFixed','color','scolor','description','title','v_defaults','hist', 'time', 'accu']:
+                #print(f'trace: {key}={value} for {self.__class__.__name__}', file=sys.stderr)
                 setattr(self, key, value)
             else:
                 print(f'error: {key} not defined for {self.__class__.__name__} = {value}', file=sys.stderr)
@@ -597,6 +598,7 @@ class Cycle(TContainer):
         
         """ returns a Cycle object with same properties """
         
+        #print(f'trace: transform {self.__class__.__name__} "{self.title}"', file=sys.stderr)
         r = Cycle(self.title,self.getLength())
         r.set(color=self.color, description=self.description, v_defaults = self.v_defaults)
         r.schedule(self.dateBegin)

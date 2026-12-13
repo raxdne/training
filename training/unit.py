@@ -116,6 +116,7 @@ class Unit(TItem):
         
         for key, value in kwargs.items():
             if key in ['dt','time','color','scolor','type','dist','description','marker','d']:
+                #print(f'trace: {key}={value} for {self.__class__.__name__}', file=sys.stderr)
                 setattr(self, key, value)
             else:
                 print(f'error: {key} not defined for {self.__class__.__name__} = {value}', file=sys.stderr)
