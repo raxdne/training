@@ -702,7 +702,7 @@ class TContainer(TCore):
                 strResult += '\n'
 
         if n > 0:
-            strResult += "\n{} Units {:.1f} h in {} Days ≌ {:.2f} h/Week ≌ {:.0f} min/d\n".format(n, sum_h, p, sum_h * 7.0 / p, sum_h * 60 / p)
+            strResult += f"\n{n} Units {sum_h:.1f} h in {p} Days ≌ {sum_h * 7.0 / p:.2f} h/Week ≌ {sum_h * 60 / p:.0f} min/d\n"
 
         return strResult
 

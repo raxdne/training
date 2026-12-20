@@ -149,7 +149,9 @@ class Period(TContainer):
             if isinstance(c,TContainer):
                 l += c.getLength()
 
-        if (self.length is None or self.length < 1) and l > 0:
+        if self.dateBegin is not None and self.dateEnd is not None:
+            self.length = (self.dateEnd - self.dateBegin).days + 1
+        elif (self.length is None or self.length < 1) and l > 0:
             self.setLength(l)
 
         return self.length

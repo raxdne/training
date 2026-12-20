@@ -627,7 +627,7 @@ class Cycle(TContainer):
                     strResult += f'<li>{u.toHtmlShort()}</li>'
                 strResult += '</ol>'
 
-        if len(self.child) > 1:
+        if len(self.child) > 3:
             strResult += '<div class="plot">'
             if self.accu:
                 strResult += self.plotAccumulationDuration()
